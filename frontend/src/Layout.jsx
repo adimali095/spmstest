@@ -8,6 +8,7 @@ const Layout = () => {
     <>
       <Navbar/>
         <Outlet/>
+        <div style={{height: "80px"}}></div>
       <Footer/>
     </>
   )

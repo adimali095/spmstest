@@ -13,10 +13,11 @@ const footerStyle = {
   color: '#fff',
   textAlign: 'center',
   padding: '1rem',
-  // position: 'fixed',
+  position: 'fixed',
   left: '0',
   bottom: '0',
   width: '100%',
+  // marginBottom: "0px"
 };
 
 export default Footer;
