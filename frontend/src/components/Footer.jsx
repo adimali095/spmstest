@@ -9,11 +9,11 @@ const Footer = () => {
 };
 
 const footerStyle = {
-  backgroundColor: '#333',
+  backgroundColor: '#215681',
   color: '#fff',
   textAlign: 'center',
   padding: '1rem',
-  position: 'fixed',
+  // position: 'fixed',
   left: '0',
   bottom: '0',
   width: '100%',
