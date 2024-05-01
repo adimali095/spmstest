@@ -3,7 +3,7 @@ import React from 'react'
 const StudentDashboard = () => {
     const tileHeaderStyle = {fontSize: "20", padding: "5px", marginTop: "0",color: "white", backgroundColor: "#215681", borderTopLeftRadius: "5px", borderTopRightRadius: "5px",textAlign: "center"};
     return (
-        <div style={{color: "#215681",width: "1100px",margin: "auto", backgroundColor: "#FFFFFF",borderRadius: "6px", boxShadow: "5px 5px 5px rgba(0, 0, 0, 0), 0 0 5px #ccc", padding: "20px"}}>
+        <div style={{color: "#215681",width: "1100px",margin: "auto", backgroundColor: "#FFFFFF",borderRadius: "6px", boxShadow: "5px 5px 5px rgba(0, 0, 0, 0), 0 0 5px #ccc", padding: "20px",marginTop: "20px"}}>
             <h2 style={{textAlign: "center", margin: "0"}}>Student Information</h2>
             <section style={{display: "flex",fontSize: "18px", justifyContent: "space-evenly"}}>
                 <img style={{width: "120px", height: "120px", padding: "30px"}} alt='profile pic'></img>
