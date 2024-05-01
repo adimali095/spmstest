@@ -5,15 +5,15 @@ const StudentDashboard = () => {
     return (
         <div style={{color: "#215681",width: "1100px",margin: "auto", backgroundColor: "#FFFFFF",borderRadius: "6px", boxShadow: "5px 5px 5px rgba(0, 0, 0, 0), 0 0 5px #ccc", padding: "20px"}}>
             <h2 style={{textAlign: "center", margin: "0"}}>Student Information</h2>
-            <section class="section" style={{display: "flex",fontSize: "18px"}}>
-                <img style={{width: "120px", height: "120px", padding: "30px"}}></img>
-                <div className='w-layout-blockcontainer container w-container' style={{margin: "10px 0px"}}>
+            <section style={{display: "flex",fontSize: "18px", justifyContent: "space-evenly"}}>
+                <img style={{width: "120px", height: "120px", padding: "30px"}} alt='profile pic'></img>
+                <div style={{margin: "10px 0px"}}>
                     <p>Name: John Doe</p>
                     <p>Class: Third Year B.Tech</p>
                     <p>Course: Computer Science and Artificial Intelligence</p>
                     <p>Phone No.: +91 8856079256</p>
                 </div>
-                <div className='w-layout-blockcontainer container w-container' style={{margin: "10px 20px"}}>
+                <div style={{margin: "10px 0px 10px 20px"}}>
                     <p>PRN: 20UAI006</p>
                     <p>Semester: 8</p>
                     <p>Department: Computer Science and AIML</p>
@@ -31,7 +31,7 @@ const StudentDashboard = () => {
                         ].map((p)=>(
                             <div style={{color: "#215681", boxShadow: "5px 5px 5px rgba(0, 0, 0, 0), 0 0 5px #ccc", padding: "10px", margin: "10px",backgroundColor: "white"}}>
                                 <div style={{display: "flex", justifyContent: "space-between", padding: "0 20px"}}>
-                                    <h4 style={{width: "80px",margin: "0", padding: "0"}}>{p.name}</h4>
+                                    <p style={{width: "80px",margin: "0", padding: "0"}}><strong>{p.name}</strong></p>
                                     <span style={{width: "90px",margin: "0", padding: "0"}}>{`${p.ratingStyle}: ${p.rating}`}</span>
                                 <a href={p.profile} style={{textDecoration: "none",borderRadius: "4px",border: "solid #215681 1px", padding: "0px 5px"}}>Profile</a>
                                 </div>
@@ -105,9 +105,9 @@ const StudentDashboard = () => {
                         "deployed_link": "https://learn.example.com"
                     }
                     ].map((p)=>(
-                            <div style={{color: "#215681", boxShadow: "5px 5px 5px rgba(0, 0, 0, 0), 0 0 5px #ccc", padding: "10px", margin: "10px",backgroundColor: "white", width: "45%"}}>
+                            <div style={{color: "#215681", boxShadow: "5px 5px 5px rgba(0, 0, 0, 0), 0 0 5px #ccc", padding: "10px", margin: "10px",backgroundColor: "white", width: "47%"}}>
                                 <div style={{display: "flex", justifyContent: "space-even", padding: "0 20px"}}>
-                                    <h4 style={{width: "200px", margin: "0", padding: "0"}}>{p.title}</h4>
+                                    <p style={{width: "200px", margin: "0", padding: "0"}}><strong>{p.title}</strong></p>
                                     <a href={p.github_repo} style={{width: "150px"}}>GitHub Repository</a>
                                     <a href={p.deployed_link} style={{width: "110px"}}>Deployed Link</a>
                                 </div>
