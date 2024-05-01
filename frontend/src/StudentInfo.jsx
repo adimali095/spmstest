@@ -21,7 +21,7 @@ const StudentDashboard = () => {
                 </div>
             </section>
             <section className='section' style={{display: "flex"}}>
-                <div style={{border: "solid black 1px", width:  '35%', borderRadius: '6px', margin: "5px", backgroundColor: "white"}}>
+                <div style={{border: "solid #215681 1px", width:  '35%', borderRadius: '6px', margin: "5px", backgroundColor: "white"}}>
                     <p style={tileHeaderStyle}><strong>Competitive Programming Ratings</strong></p>
                     {
                         [{name: "HackerRank",ratingStyle: "Stars", rating: "5",profile: "https://www.hackerrank.com"},
@@ -39,7 +39,7 @@ const StudentDashboard = () => {
                         ))
                     }
                 </div>
-                <div style={{border: "solid black 1px", width:  '70%', borderRadius: '6px', margin: "5px"}}>
+                <div style={{border: "solid #215681 1px", width:  '70%', borderRadius: '6px', margin: "5px"}}>
                     <p style={tileHeaderStyle}><strong>Certificates of Activities</strong></p>
                     <div style={{display: "flex",justifyContent: "center"}}>
                     {
@@ -67,7 +67,7 @@ const StudentDashboard = () => {
                 </div>
             </section>
             <section>
-            <div style={{border: "solid black 1px", borderRadius: '6px', margin: "5px"}}>
+            <div style={{border: "solid #215681 1px", borderRadius: '6px', margin: "5px"}}>
                 <p style={tileHeaderStyle}><strong>Projects</strong></p>
                 <div style={{display: "flex", flexWrap: "wrap",justifyContent: "center"}}>
 
@@ -108,8 +108,8 @@ const StudentDashboard = () => {
                             <div style={{color: "#215681", boxShadow: "5px 5px 5px rgba(0, 0, 0, 0), 0 0 5px #ccc", padding: "10px", margin: "10px",backgroundColor: "white", width: "45%"}}>
                                 <div style={{display: "flex", justifyContent: "space-even", padding: "0 20px"}}>
                                     <h4 style={{width: "200px", margin: "0", padding: "0"}}>{p.title}</h4>
-                                    <a href={'https://www.'+p.github_repo} style={{width: "150px"}}>GitHub Repository</a>
-                                    <a href={'https://www.'+p.deployed_link} style={{width: "110px"}}>Deployed Link</a>
+                                    <a href={p.github_repo} style={{width: "150px"}}>GitHub Repository</a>
+                                    <a href={p.deployed_link} style={{width: "110px"}}>Deployed Link</a>
                                 </div>
                                 <p style={{margin: "5px 20px"}}>
                                     {p.description}
