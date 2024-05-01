@@ -11,3 +11,19 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+  /* Define the initial button style */
+  .custom-button {
+    background-color: #215681;
+    color: white;
+    font-size: 20px;
+    margin: 10px;
+    padding: 5px 10px;
+    border: 2px solid #215681; /* Initially, no border */
+  }
+
+  /* Define hover effect */
+  .custom-button:hover {
+    background-color: white;
+    color: #215681;
+    border: 2px solid #215681; /* Add border on hover */
+  }
