@@ -21,7 +21,7 @@ const StudentDashboard = () => {
                 </div>
             </section>
             <section className='section' style={{display: "flex"}}>
-                <div style={{border: "solid black 1px", height: "400px", width:  '35%', borderRadius: '6px', margin: "5px", backgroundColor: "white"}}>
+                <div style={{border: "solid black 1px", width:  '35%', borderRadius: '6px', margin: "5px", backgroundColor: "white"}}>
                     <p style={tileHeaderStyle}><strong>Competitive Programming Ratings</strong></p>
                     {
                         [{name: "HackerRank",ratingStyle: "Stars", rating: "5",profile: "https://www.hackerrank.com"},
@@ -39,7 +39,7 @@ const StudentDashboard = () => {
                         ))
                     }
                 </div>
-                <div style={{border: "solid black 1px", height: "400px", width:  '70%', borderRadius: '6px', margin: "5px"}}>
+                <div style={{border: "solid black 1px", width:  '70%', borderRadius: '6px', margin: "5px"}}>
                     <p style={tileHeaderStyle}><strong>Certificates of Activities</strong></p>
                     <div style={{display: "flex",justifyContent: "center"}}>
                     {
@@ -67,7 +67,7 @@ const StudentDashboard = () => {
                 </div>
             </section>
             <section>
-            <div style={{border: "solid black 1px", height: "400px", borderRadius: '6px', margin: "5px"}}>
+            <div style={{border: "solid black 1px", borderRadius: '6px', margin: "5px"}}>
                 <p style={tileHeaderStyle}><strong>Projects</strong></p>
                 <div style={{display: "flex", flexWrap: "wrap",justifyContent: "center"}}>
 
