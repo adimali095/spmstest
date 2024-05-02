@@ -3,8 +3,8 @@ import React from 'react'
 const MentorDashboard = () => {
   const tileHeaderStyle = {fontSize: "20", padding: "5px", marginTop: "0",color: "white", backgroundColor: "#215681", borderTopLeftRadius: "5px", borderTopRightRadius: "5px",textAlign: "center"};
   return (
-    <div style={{color: "#215681",width: "1100px",margin: "auto", backgroundColor: "#FFFFFF",borderRadius: "6px", boxShadow: "5px 5px 5px rgba(0, 0, 0, 0), 0 0 5px #ccc", padding: "20px"}}>
-      <h2 style={{textAlign: "center", margin: "0"}}>Mentor Dashboard</h2>
+    <div style={{color: "#215681",width: "1100px",margin: "auto", backgroundColor: "#FFFFFF",borderRadius: "6px", boxShadow: "5px 5px 5px rgba(0, 0, 0, 0), 0 0 5px #ccc", padding: "20px", marginTop: "20px"}}>
+      <h2 style={{textAlign: "center", margin: "0 0 10px"}}>Mentor Dashboard</h2>
       <section className='section' style={{display: "flex"}}>
                 <div style={{border: "solid #215681 1px", width:  '40%', borderRadius: '6px', margin: "5px", backgroundColor: "white"}}>
                     <p style={tileHeaderStyle}><strong>My Mentees</strong></p>
@@ -37,7 +37,7 @@ const MentorDashboard = () => {
                                     <span style={{width: "150px"}}>{p.studentName}</span>
                                     <span style={{width: "150px"}}>{p.eventName}</span>
                                     <span style={{width: "150px"}}>{p.organizer}</span>
-                                    <a href={p.certificateUrl} style={{textDecoration: "none",margin: "0 5px",borderRadius: "4px",border: "solid #215681 1px", padding: "0px 5px"}}>View and Verify</a>
+                                    <a href={p.certificateUrl} style={{textDecoration: "none",margin: "0 5px",borderRadius: "4px",border: "solid #215681 1px", padding: "0px 5px"}}>View</a>
                                 </div>
                             </div>
                         ))
