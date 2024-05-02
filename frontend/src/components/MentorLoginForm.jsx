@@ -17,7 +17,9 @@ const MentorLoginForm = () => {
             <input type='password' style={{border: "0", borderBottom: "solid #215681 1px"}}></input>
           </div>
           <div>
-            <input type='submit' className='custom-button' style={{marginTop: "20px"}}></input>
+            <Link to="/mentorDashboard">
+              <input type='submit' className='custom-button' style={{marginTop: "20px"}}></input>
+            </Link>
           </div>
         </form>
     </div>
