@@ -1,7 +1,9 @@
 require("dotenv").config();
 const express = require("express");
-const studentRoutes = require("./routes/students");
-const mentorRoutes = require("./routes/mentors");
+const studentRoutes = require("./routes/studentRoutes");
+const mentorRoutes = require("./routes/mentorRoutes");
+const parentRoutes = require("./routes/parentRoutes");
+const authRoute = require("./auth/authRoutes")
 
 const app = express();
 
@@ -10,6 +12,8 @@ app.use(express.urlencoded({extended : false}));
 app.use(express.static("./public"))
 app.use('/api/v1/students',studentRoutes);
 app.use('/api/v1/mentors',mentorRoutes);
+app.use('/api/v1/parents',parentRoutes);
+app.use("/api/v1/auth",authRoute);
 
 app.get("/",(req,res)=>{
     res.status(200).send(
@@ -30,6 +34,9 @@ app.get("/",(req,res)=>{
             </li>
             <li>
                 <a href="/api/v1/mentors/1/mentees">Get Mentees of Secific Mentor</a>
+            </li>
+            <li>
+                <a href="/api/v1/parents">Get all Parents</a>
             </li>
         </ul>
         <h2>Post Requests</h2>

@@ -1,78 +1,188 @@
-const {getAllMentorsFromDB,getMentorFromDB,getMentorMenteesFromDB,addMentorToDB} = require("../models/mentorModel");
+const {
+    getAllMentorsFromDB,
+    getMentorFromDB,
+    getMentorMenteesFromDB,
+    addMentorToDB,
+    updateMentorInDB
+} = require("../models/mentorModel");
 
-const getAllMentors = async(req,res)=>{
-    res.setHeader('Content-Type',"application/json");
-    try{
-    const mentors = await getAllMentorsFromDB();
-    if(!mentors){
-        return res.status(404).send({"Error 404" : "No Mentors Found"});
-    }
-    return res.status(200).send(mentors);
-    }
-    catch(error){
-        console.log(error);
-        return res.status(500).send({"Error 500" : "Internal Server Error"});
-    }
-}
-const getMentor = async (req,res)=>{
-    res.setHeader('Content-Type','application/json');
-    try{
-    const {MentorID} = req.params;
-    const mentor = await getMentorFromDB(MentorID);
-    if(!mentor){
-        return res.status(404).send({"Error 404" : "Mentor Resource Not Found"})
-    }
-    return res.status(200).send(mentor);
-    }
-    catch(error){
-        console.log(error);
-        return res.status(500).send({"Error 500" : "Internal Server Error"});
-    }
-}
-const getMentorMentees = async (req,res)=>{
-    res.setHeader("Content-Type","application/json");
-    try{
-    const {MentorID} = req.params;
-    const mentor = await getMentorFromDB(MentorID);
-    if(!mentor){
-        return res.status(404).send({"Error 404" : "Mentor Resource Not Found"})
-    }
-    const mentees = await getMentorMenteesFromDB(MentorID);
-    if(!mentees){
-        return res.status(404).send({"Error 404":"Mentor Does Not have Mentees !"});
-    }
-    return res.status(200).send({mentor,mentees});
-    }
-    catch(error){
-        console.log(error);
-        return res.status(500).send({"Error 500" : "Internal Server Error"});
-    }
-}
-
-const addMentor = async (req,res)=>{
-    try{
-    //console.log(req.body)
-    //const {mentor} = req.body;
-    const mentor ={};
-    for (const key in req.body) {
-        if(String(key) === "mentees[]"){
-            mentor["mentees"] = req.body[key];
-            continue;    
+const getAllMentors = async (req, res) => {
+    res.setHeader('Content-Type', "application/json");
+    try {
+        const mentors = await getAllMentorsFromDB();
+        if (!mentors) {
+            const reply = {
+                "error": {
+                    "code": 404,
+                    "message": "No mentors found"
+                }
+            };
+            return res.status(404).send(reply);
         }
-        mentor[String(key)] = req.body[key];
-    }
-    //console.log(mentor);
-    const res2 = await addMentorToDB(mentor);
-    //console.log(res2);
-    if(!res2){
-        return res.status(404).send("<h4>Mentees with specified prns do not exist</h4>")
-    }
-    return res.status(200).send("<h4>Mentor Added Successfully</h4>")
-    }
-    catch(error){
+        const successRes = {
+            "success": true,
+            "message": "All Mentor Data",
+            "data": mentors
+        };
+        return res.status(200).send(successRes);
+    } catch (error) {
         console.log(error);
-        return res.status(500).send("<h4>Error 500 : Internal Server Error</h4>")
+        const errorRes = {
+            "error": {
+                "code": 500,
+                "message": "Internal server error"
+            }
+        };
+        return res.status(500).send(errorRes);
     }
-
 }
-module.exports = {getAllMentors,getMentor,getMentorMentees,addMentor};
+
+const getMentor = async (req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    try {
+        const { MentorID } = req.params;
+        const mentor = await getMentorFromDB(MentorID);
+        if (!mentor) {
+            const reply = {
+                "error": {
+                    "code": 404,
+                    "message": "Mentor Resource Not found"
+                }
+            };
+            return res.status(404).send(reply);
+        }
+        const successRes = {
+            "success": true,
+            "message": "Mentor Data",
+            "data": mentor
+        };
+        return res.status(200).send(successRes);
+    } catch (error) {
+        console.log(error);
+        const reply = {
+            "error": {
+                "code": 500,
+                "message": "Internal Server Error"
+            }
+        };
+        return res.status(500).send(reply);
+    }
+}
+
+const getMentorMentees = async (req, res) => {
+    res.setHeader("Content-Type", "application/json");
+    try {
+        const { MentorID } = req.params;
+        const mentor = await getMentorFromDB(MentorID);
+        if (!mentor) {
+            const reply = {
+                "error": {
+                    "code": 404,
+                    "message": "Mentor Resource Not Found"
+                }
+            };
+            return res.status(404).send(reply);
+        }
+        const mentees = await getMentorMenteesFromDB(MentorID);
+        if (!mentees) {
+            const reply = {
+                "error": {
+                    "code": 404,
+                    "message": "Mentor does not have Mentees!"
+                }
+            };
+            return res.status(404).send(reply);
+        }
+        const successRes = {
+            "success": true,
+            "message": "Mentor Mentees Data",
+            "data": { mentor, mentees }
+        };
+        return res.status(200).send(successRes);
+    } catch (error) {
+        console.log(error);
+        const reply = {
+            "error": {
+                "code": 500,
+                "message": "Internal Server Error"
+            }
+        };
+        return res.status(500).send(reply);
+    }
+}
+
+const addMentor = async (req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    try {
+        const mentor = {};
+        for (const key in req.body) {
+            if (key === "mentees[]") {
+                mentor["mentees"] = req.body[key];
+                continue;
+            }
+            mentor[key] = req.body[key];
+        }
+        const res2 = await addMentorToDB(mentor);
+        if (!res2) {
+            return res.status(404).send("<h4>Mentees with specified prns do not exist</h4>");
+        }
+        const successRes = {
+            "success": true,
+            "message": "Mentor Added Successfully!",
+            "data": mentor
+        };
+        return res.status(200).send(successRes);
+    } catch (error) {
+        console.log(error);
+        const reply = {
+            "error": {
+                "code": 500,
+                "message": "Internal Server Error"
+            }
+        };
+        return res.status(500).send(reply);
+    }
+}
+
+const updateMentor = async (req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    try {
+        const mentor = {};
+        for (const key in req.body) {
+            if (key === "mentees[]") {
+                mentor["mentees"] = req.body[key];
+                continue;
+            }
+            mentor[key] = req.body[key];
+        }
+        if (!mentor.mentorid) {
+            return res.status(400).send({
+                "error": {
+                    "code": 400,
+                    "message": "Mentor ID is required"
+                }
+            });
+        }
+        const res2 = await updateMentorInDB(mentor.mentorid, mentor);
+        if (!res2) {
+            return res.status(404).send("<h4>Mentor not found or mentees with specified prns do not exist</h4>");
+        }
+        const successRes = {
+            "success": true,
+            "message": "Mentor Updated Successfully!",
+            "data": mentor
+        };
+        return res.status(200).send(successRes);
+    } catch (error) {
+        console.log(error);
+        const reply = {
+            "error": {
+                "code": 500,
+                "message": "Internal Server Error"
+            }
+        };
+        return res.status(500).send(reply);
+    }
+}
+
+module.exports = { getAllMentors, getMentor, getMentorMentees, addMentor, updateMentor };

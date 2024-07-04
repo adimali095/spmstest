@@ -1,9 +1,13 @@
-const {db} = require("../config/firebase");
+const {db} = require("../config/firebase-client");
+const {collection,getDocs,getDoc, doc,query,where, queryEqual, addDoc, setDoc, deleteDoc} = require("firebase/firestore")
+const {getAuth} = require("firebase/auth");
 //const {getStudentFromDB} = require("./studentModel.js");
 
 async function getAllMentorsFromDB(){
-    const allMentorRef = db.collection("mentors");
-    const snapshot = await allMentorRef.get();
+    //const allMentorRef = db.collection("mentors");
+    const allMentorRef = collection(db,"mentors");
+    //const snapshot = await allMentorRef.get();
+    const snapshot = await getDocs(allMentorRef);
     const mentors = [];
     snapshot.forEach(doc => {
         mentors.push(doc.data());
@@ -13,12 +17,12 @@ async function getAllMentorsFromDB(){
 }
 async function getMentorFromDB(MentorID){
     
-    const mentorRef = db.collection("mentors").doc(MentorID);
-    const doc =await mentorRef.get();
-    if(!doc.exists){
+    const mentorRef = doc(db,"mentors",String(MentorID));
+    const docc =await getDoc(mentorRef);
+    if(!docc.exists){
         return null;
     }
-    return doc.data();
+    return docc.data();
 }
 
 /*
@@ -38,8 +42,10 @@ async function getMentorMenteesFromDB(MentorID){
 async function getMentorMenteesFromDB(MentorID){
     const mentor = await getMentorFromDB(MentorID);
     const {mentees} = mentor;
-    const snapshot = await db.collection("students").where("prn","in",mentees).get();
+    const q = query(collection(db,"students") , where("prn","in",mentees));
+    const snapshot = await getDocs(q);
     const mentorMentees = [];
+    //console.log(snapshot)
     snapshot.forEach(doc =>{
         mentorMentees.push(doc.data());
     })
@@ -49,30 +55,44 @@ async function getMentorMenteesFromDB(MentorID){
 async function allDocumentsExist(collectionName, docIds) 
 {
     if(!Array.isArray(docIds)){
-        const doc = await db.collection(collectionName).doc(docIds).get();
-        return doc.exists;
+        //const doc = await db.collection(collectionName).doc(docIds).get();
+        const docRef = doc(db,"mentors",docIDs);
+        const docc = getDoc(docRef);
+        return docc.exists;
     }    
-    const checks = docIds.map(docId => db.collection(collectionName).doc(docId).get());
+    const checks = docIds.map(docId => getDoc( doc(db,collectionName,docId) ) );
     const results = await Promise.all(checks);
-    return results.every(doc => doc.exists);
+    return results.every(docc => docc.exists);
 }
 async function addMentorToDB(mentor){
-    //console.log(mentor);
-    if(mentor.mentees !== "" && mentor.mentees !== null)
-    {
-        const menteesExist = await allDocumentsExist("students",mentor.mentees);
-        if(!menteesExist){
-            return null;
+    // Ensure mentees is an array
+    /*
+    if (mentor.mentees != null && mentor.mentees !== "") {
+        mentor.mentees = Array.isArray(mentor.mentees) ? mentor.mentees : [mentor.mentees];
+        // Check if mentees exist
+        if (mentor.mentees.length > 0) {
+            const menteesExist = await allDocumentsExist("students", mentor.mentees);
+            if (!menteesExist) {
+                return null;
+            }
         }
+    } else {
+        mentor.mentees = []; // Initialize to an empty array if it's null or empty string
     }
-    else{
-        mentor.mentees = [];
-    }
-    if(!Array.isArray(mentor.mentees)){
-        mentor.mentees = Array.of(mentor.mentees);
-    }
-    const studentRef = await db.collection("mentors").doc(mentor.mentorID);
-    const res = studentRef.set(mentor);
+    */
+    // Add mentor to the database
+    const mentorRef = doc(db,"mentors",mentor.mentorid);
+    await setDoc(mentorRef, mentor);
     return true;
 }
-module.exports ={getAllMentorsFromDB,getMentorFromDB,getMentorMenteesFromDB,addMentorToDB};
+async function updateMentorInDB(mentorid,updateData){
+    const mentorRef = doc(db,"mentors",mentorid);
+    const res = await setDoc(mentorRef,updateData,{merge : true});
+    return res;
+}
+async function deleteMentorFromDB(mentorid){
+    const mentorRef = doc(db,"mentor",mentorid);
+    const res = await deleteDoc(mentorRef);
+    return res;
+}
+module.exports ={getAllMentorsFromDB,getMentorFromDB,getMentorMenteesFromDB,addMentorToDB,updateMentorInDB};
