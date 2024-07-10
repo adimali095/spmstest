@@ -11,9 +11,10 @@ const extractToken = (req, res, next) => {
       }
       return res.status(401).json(errorRes);
     }
+    // console.log(authToken);
     const token = authToken.split(' ')[1];
     req.token = token;
-    //console.log(token);
+    // console.log(token);
     next();
   }
   module.exports = {extractToken};

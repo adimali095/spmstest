@@ -7,6 +7,6 @@ router.get("/",extractToken,getAllMentors);
 router.get("/:MentorID",extractToken, getMentor);
 router.get("/:MentorID/mentees",extractToken, getMentorMentees);
 
-router.post("/addmentor",extractToken,addMentor);
-router.post("/updatementor",extractToken,updateMentor);
+router.post("/add",extractToken,addMentor);
+router.post("/update",extractToken,updateMentor);
 module.exports = router;

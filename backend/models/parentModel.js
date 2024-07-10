@@ -38,18 +38,18 @@ async function getParentFromDB(parentphone){
 async function addParentToDB(parent){
     //console.log(student);
     //const studentRef = await db.collection("students").doc(student.prn);
-    const parentRef =  doc(db,"parents",parent.parentphone);
+    const parentRef =  doc(db,"parents",parent.parentid);
     const res = await setDoc(parentRef,parent);
     return res;
 }
 
-async function updateParentInDB(parentphone, updatedData) {
-    const docRef = doc(db, "parents", String(parentphone));
+async function updateParentInDB(parentid, updatedData) {
+    const docRef = doc(db, "parents", String(parentid));
     const res = await setDoc(docRef, updatedData, { merge: true });
     return res;
 }
-async function deleteParentFromDB(parentphone) {
-    const docRef = doc(db, "parents", String(parentphone));
+async function deleteParentFromDB(parentid) {
+    const docRef = doc(db, "parents", String(parentid));
     await deleteDoc(docRef);
 }
 

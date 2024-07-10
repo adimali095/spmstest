@@ -8,7 +8,7 @@ const router = express.Router();
 router.get("/",extractToken,getAllStudents);
 router.get("/:prn",extractToken,getStudent);
 
-router.post("/addstudent",extractToken,addStudent)
+router.post("/add",extractToken,addStudent)
 router.post("/update",extractToken,updateStudent)
 
 module.exports = router;

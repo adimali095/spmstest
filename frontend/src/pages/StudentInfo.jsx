@@ -1,5 +1,6 @@
 import React from 'react'
 
+<<<<<<< HEAD
 const StudentDashboard = () => {
     const tileHeaderStyle = {fontSize: "20", padding: "5px", marginTop: "0",color: "white", backgroundColor: "#215681", borderTopLeftRadius: "5px", borderTopRightRadius: "5px",textAlign: "center"};
     return (
@@ -18,6 +19,21 @@ const StudentDashboard = () => {
                     <p>Semester: 8</p>
                     <p>Department: Computer Science and AIML</p>
                     <p>Email Address: admin@example.com</p>
+=======
+const StudentInfo = () => {
+    const tileHeaderStyle = {fontSize: "20", padding: "5px", marginTop: "0",color: "white", backgroundColor: "#215681", borderTopLeftRadius: "5px", borderTopRightRadius: "5px",textAlign: "center"};
+    return (
+        <>
+            <h4 style={{textAlign: "center", margin: "0"}}>Student Information</h4>
+            <section className='section' style={{display: "flex"}}>
+                <div style={{border: "solid #215681 1px", width:  '100%', borderRadius: '6px', margin: "5px", backgroundColor: "white"}}>
+                    <p style={{...tileHeaderStyle,marginBottom: "5px"}}><strong>Technical Skills</strong></p>
+                    {
+                        ["C","C++","Java","HTML","CSS","Javascript","MERN","MEAN","Docker"].map((p)=>(
+                            <p href={p} style={{textDecoration: "none",borderRadius: "4px",border: "solid #215681 1px", padding: "0px 5px",display:"inline", margin: "5px"}}>{p}</p>
+                        ))
+                    }
+>>>>>>> d1673631cc42d39e263879be26939a0543883cc6
                 </div>
             </section>
             <section className='section' style={{display: "flex"}}>
@@ -120,8 +136,18 @@ const StudentDashboard = () => {
                 </div>
                 </div>
             </section>
+<<<<<<< HEAD
         </div>
     )
 }
 
 export default StudentDashboard
+=======
+        {/* </div> */}
+
+        </>
+    )
+}
+
+export default StudentInfo
+>>>>>>> d1673631cc42d39e263879be26939a0543883cc6

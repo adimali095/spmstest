@@ -75,9 +75,9 @@ const updateStudent = async (req, res) => {
         for (const key in req.body) {
             student[String(key)] = req.body[key];
         }
-        //console.log(student);
+        // console.log(student);
         const re = await updateStudentInDB(student.prn, student);
-        //console.log(re);
+        console.log(re);
         var reply = { "success": true, "Message": "Student data updated successfully", "data": student };
         res.status(200).json(reply)
     } catch (error) {

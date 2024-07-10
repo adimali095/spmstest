@@ -5,7 +5,7 @@ const router = express.Router();
 router.get("/",getAllParents);
 router.get("/:parentphone",getParent);
 
-router.post("/addparent",addParent);
-router.post("/updateparent",updateParent);
+router.post("/add",addParent);
+router.post("/update",updateParent);
 
 module.exports = router;

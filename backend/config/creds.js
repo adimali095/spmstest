@@ -1,3 +1,5 @@
+const { getFirestore } = require('firebase-admin/firestore');
+
 const serviceAccount = 
 {
   "type": process.env.FIREBASE_TYPE,
