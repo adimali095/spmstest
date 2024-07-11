@@ -29,4 +29,6 @@ async function deletePlatformFromDB(platformid){
     return res;
 }
 
-module.exports ={addPlatformToDB, updatePlatformInDB, deletePlatformFromDB, getAllPlatformsFromDB};
+
+module.exports =
+{ addPlatformToDB, updatePlatformInDB, deletePlatformFromDB, getAllPlatformsFromDB };

@@ -8,6 +8,7 @@ const parentRoutes = require("./routes/parentRoutes");
 const certificateRoutes = require("./routes/certificateRoutes");
 const projectRoutes = require("./routes/projectRoutes");
 const platformRoutes = require("./routes/platformRoutes");
+const platformProgressRoutes = require("./routes/platformProgressRoutes");
 const eventRoutes = require("./routes/eventRoutes");
 const authRoute = require("./auth/authRoutes");
 
@@ -23,6 +24,7 @@ app.use('/api/v1/parents', parentRoutes);
 app.use('/api/v1/certificates', certificateRoutes);
 app.use('/api/v1/projects', projectRoutes);
 app.use('/api/v1/platforms', platformRoutes);
+app.use('/api/v1/platformProgress', platformProgressRoutes);
 app.use('/api/v1/events', eventRoutes);
 app.use("/api/v1/auth", authRoute);
 

@@ -1,4 +1,4 @@
-const { addPlatformToDB, updatePlatformInDB, deletePlatformFromDB, getAllPlatformsFromDB } = require('../models/platformModel');
+const { addPlatformToDB, updatePlatformInDB, deletePlatformFromDB, getAllPlatformsFromDB} = require('../models/platformModel');
 const { getAuth } = require('firebase/auth');
 
 const addPlatform = async (req, res) => {
@@ -83,5 +83,7 @@ const getAllPlatforms = async(req, res) => {
         });
     }
 }
+
+
 
 module.exports = { addPlatform, getAllPlatforms, updatePlatform, deletePlatform};
