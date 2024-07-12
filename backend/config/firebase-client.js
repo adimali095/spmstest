@@ -1,5 +1,6 @@
 const {initializeApp} = require("firebase/app")
 const {getFirestore} = require("firebase/firestore")
+const {getStorage} = require("firebase/storage");
 const firebaseConfig = {
     apiKey: "AIzaSyBdT1w-1KPRMbmAtdmRG4gIkW_m2TozJdM",
     authDomain: "crud-node-firebase-a39df.firebaseapp.com",
@@ -10,5 +11,5 @@ const firebaseConfig = {
   };
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
-
-  module.exports = {db,app};
+  const storage = getStorage(app);
+  module.exports = {db,app,storage};
