@@ -7,56 +7,26 @@ async function addPlatformProgressToDB(platformProgressData){
     // await setDoc(platformProgressRef, platformProgressData);
     // platformProgressData contains studentemail and platformid (which was auto generated)
 
-    platformProgressData["platformid"] = (await getPlatformIDFromDB(platformProgressData.platformname)).platformid;
+    // platformProgressData["platformid"] = (await getPlatformIDFromDB(platformProgressData.platformname)).platformid;
  
     const platformProgressRef = collection(db, "platformProgress");
     const res = await addDoc(platformProgressRef, platformProgressData);
     return res;
 };
 
-async function updatePlatformProgressInDB(platformProgressData) {
-    try {
-        const platformProgressRef = collection(db, "platformProgress");
-        const platformid = await getPlatformIDFromDB(platformProgressData.platformname); 
-       // console.log(platformid);
-        const q = query(platformProgressRef, where("studentemail", "==", platformProgressData.studentemail), where("platformid", "==", platformid.platformid));
-        const snapshot = await getDocs(q);
-
-        if (snapshot.empty) {
-            console.log("No matching documents.");
-            return false;
-        }
-
-       // console.log("\n\n",snapshot);
-        snapshot.forEach(async (doc) => {
-            const docRef = doc.ref;
-            const res = await setDoc(docRef, platformProgressData, {merge :true});
-        });
-
-        console.log("Platform progress updated successfully.");
-        return true;
-    } catch (error) {
-        console.error("Error updating platform progress: ", error);
-        return false;
-    }
+async function updatePlatformProgressInDB(platformprogressid, platformProgressData) {
+    const platformProgressRef = doc(db, "platformProgress", platformprogressid);
+    const res = await setDoc(platformProgressRef, platformProgressData, {merge : true});
+    return res;
 }
 
-async function deletePlatformProgressFromDB(platformname, studentemail){
-    const platformid = await getPlatformIDFromDB(platformname);
-    const platformProgressRef = collection(db, "platformProgress");
-    const q = query(platformProgressRef, where("studentemail", "==", studentemail), where("platformid", "==" ,platformid.platformid));
-    const snapshot = await getDocs(q);
-
-    if (snapshot.empty) {
-        console.log("No matching documents.");
-        return false;
-    }
-
-    snapshot.forEach(async (doc) => {
-        const docRef = doc.ref;
-        const res = await deleteDoc(docRef);
-        return res;
-    });
+async function deletePlatformProgressFromDB(platformprogressid){
+    const platformProgressRef = doc(db,"platformProgress",platformprogressid);
+    const res = await deleteDoc(platformProgressRef);
+    //console.log(typeof(certificateid));
+    // console.log(certificateRef);
+    console.log(res);
+    return res;
 }
 
 async function getAllPlatformProgressesFromDB(){
@@ -69,10 +39,10 @@ async function getAllPlatformProgressesFromDB(){
     return platformProgresses;
 }
 
-async function getPlatformProgressFromDB(platformname, studentemail){
-    const platformid = await getPlatformIDFromDB(platformname);
+async function getPlatformProgressFromDB(platformid, studentemail){
+    //const platformid = await getPlatformIDFromDB(platformname);
     const platformProgressRef = collection(db, "platformProgress");
-    const q = query(platformProgressRef, where("studentemail", "==", studentemail), where("platformid", "==" ,platformid.platformid));
+    const q = query(platformProgressRef, where("studentemail", "==", studentemail), where("platformid", "==" ,platformid));
     const snapshot = await getDocs(q);
 
     if (snapshot.empty) {
@@ -87,5 +57,27 @@ async function getPlatformProgressFromDB(platformname, studentemail){
     return platformProgresses;
 }
 
+async function getPlatformProgressIDFromDB(platformid, studentemail){
+    //platformname should be unique
+    const allPlatformProgressRef = collection(db, "platformProgress");
+    console.log(studentemail);
+    console.log(platformid);
+    const q = query(
+        allPlatformProgressRef, 
+        where("studentemail", "==", studentemail), where("platformid", "==" ,platformid));
+    const snapshot = await getDocs(q);
+    //console.log(snapshot);
+    
+    const docs = [];
+    snapshot.forEach(doc => docs.push(doc.id));
+    console.log(docs);
+    if(docs.length !== 0){
+        const res = {platformProgressid : docs[0] }
+        //console.log(res); 
+        return res ;
+    }
+    return undefined;
+}
+
 module.exports =
-{ addPlatformProgressToDB, updatePlatformProgressInDB, deletePlatformProgressFromDB, getAllPlatformProgressesFromDB, getPlatformProgressFromDB};
+{ getPlatformProgressIDFromDB, addPlatformProgressToDB, updatePlatformProgressInDB, deletePlatformProgressFromDB, getAllPlatformProgressesFromDB, getPlatformProgressFromDB};

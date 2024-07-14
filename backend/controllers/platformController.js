@@ -43,8 +43,8 @@ const updatePlatform = async (req, res) => {
             platform[String(key)] = req.body[key];
         }
 
-        const platformid = await getPlatformIDFromDB(platform.platformname);
-        const result = await updatePlatformInDB(platformid.platformid, platform);
+       // const platformid = await getPlatformIDFromDB(platform.platformname);
+        const result = await updatePlatformInDB(platform.platformid, platform);
         const successRes = {
             success: true,
             message: "Platform updated Successfully!",
@@ -62,9 +62,9 @@ const updatePlatform = async (req, res) => {
 
 const deletePlatform = async(req, res) => {
     try {
-        const { platformname } = req.body;
-        const platformid = await getPlatformIDFromDB(platformname);
-        const result = await deletePlatformFromDB(platformid.platformid);
+        const { platformid } = req.body;
+        //const platformid = await getPlatformIDFromDB(platformname);
+        const result = await deletePlatformFromDB(platformid);
         const successRes = {
             success: true,
             message: "Platform deleted Successfully!",
@@ -100,9 +100,9 @@ const getAllPlatforms = async(req, res) => {
 
 const getPlatform = async ( req, res ) => {
     try{
-        const {platformname} = req.body; 
-        const platformid = await getPlatformIDFromDB(platformname);
-        const result = await getSpecificPlatformFromDB(platformid.platformid);
+        const {platformid} = req.body; 
+      //const platformid = await getPlatformIDFromDB(platformname);
+        const result = await getSpecificPlatformFromDB(platformid);
         const successRes = {
             success: true,
             message: "All platforms got Successfully!",
@@ -148,10 +148,10 @@ const getPlatformID = async (req,res)=>{
 
 const deletePlatformFieldFromArray = async (req, res) => {
     try{
-        const {platformname, fieldname} = req.body; 
-        const platformid = await getPlatformIDFromDB(platformname);
+        const {platformid, fieldname} = req.body; 
+        //const platformid = await getPlatformIDFromDB(platformname);
         console.log(platformid);
-        const result = await deletePlatformFieldFromArrayInDB(platformid.platformid, fieldname);
+        const result = await deletePlatformFieldFromArrayInDB(platformid, fieldname);
         const successRes = {
             success: true,
             message: "Platform field deleted Successfully!",
@@ -170,10 +170,10 @@ const deletePlatformFieldFromArray = async (req, res) => {
 
 const deletePlatformField = async (req, res) => {
     try{
-        const {platformname, fieldname} = req.body; 
-        const platformid = await getPlatformIDFromDB(platformname);
+        const {platformid, fieldname} = req.body; 
+        // const platformid = await getPlatformIDFromDB(platformname);
         console.log(platformid);
-        const result = await deletePlatformFielFromDB(platformid.platformid, fieldname);
+        const result = await deletePlatformFielFromDB(platformid, fieldname);
         const successRes = {
             success: true,
             message: "Platform field deleted Successfully!",
