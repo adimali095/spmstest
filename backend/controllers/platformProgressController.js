@@ -51,9 +51,9 @@ const updatePlatformProgress = async (req, res) => {
 
 const deletePlatformProgress = async(req, res) => {
     try {
-        const { platformid, studentemail } = req.body;
+        const { platformname, studentemail } = req.body;
         // console.log(typeof(platformid));
-        const result = await deletePlatformProgressFromDB(platformid, studentemail);
+        const result = await deletePlatformProgressFromDB(platformname, studentemail);
         console.log(result);
         const successRes = {
             success: result,
@@ -89,7 +89,7 @@ const getAllPlatformProgresses = async(req, res) => {
 
 const getPlatformProgress = async(req, res) => {
     try {       
-        const result = await getPlatformProgressFromDB(req.body.platformid, req.body.studentemail);
+        const result = await getPlatformProgressFromDB(req.body.platformname, req.body.studentemail);
         const successRes = {
             success: true,
             message: "Platforms Progress got Successfully!",
