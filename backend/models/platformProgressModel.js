@@ -5,7 +5,7 @@ const { getPlatformIDFromDB } = require( "./platformModel" );
 async function addPlatformProgressToDB(platformProgressData){
     // const platformProgressRef = doc(db, "platformProgress");
     // await setDoc(platformProgressRef, platformProgressData);
-    // platformProgressData contains studentemail and platformid (which was auto generated)
+    // platformProgressData contains platformid, studentemail, mentoremail, populatedfields of corresponding platform (which was auto generated)
 
     // platformProgressData["platformid"] = (await getPlatformIDFromDB(platformProgressData.platformname)).platformid;
  
@@ -23,8 +23,6 @@ async function updatePlatformProgressInDB(platformprogressid, platformProgressDa
 async function deletePlatformProgressFromDB(platformprogressid){
     const platformProgressRef = doc(db,"platformProgress",platformprogressid);
     const res = await deleteDoc(platformProgressRef);
-    //console.log(typeof(certificateid));
-    // console.log(certificateRef);
     console.log(res);
     return res;
 }
@@ -39,7 +37,17 @@ async function getAllPlatformProgressesFromDB(){
     return platformProgresses;
 }
 
-async function getPlatformProgressFromDB(platformid, studentemail){
+async function getPlatformProgressFromDB(platformprogressid) {
+    const PlatformProgressRef = doc(db, "platformProgress", String(platformprogressid));
+    const docc = await getDoc(PlatformProgressRef);
+    if(!docc.exists){
+        return null;
+    }
+    console.log(docc.data());
+    return docc.data();    
+}
+
+/*async function getPlatformProgressFromDB(platformid, studentemail){
     //const platformid = await getPlatformIDFromDB(platformname);
     const platformProgressRef = collection(db, "platformProgress");
     const q = query(platformProgressRef, where("studentemail", "==", studentemail), where("platformid", "==" ,platformid));
@@ -55,16 +63,15 @@ async function getPlatformProgressFromDB(platformid, studentemail){
         platformProgresses.push(doc.data());
     });
     return platformProgresses;
-}
+}*/
 
 async function getPlatformProgressIDFromDB(platformid, studentemail){
     //platformname should be unique
-    const allPlatformProgressRef = collection(db, "platformProgress");
-    console.log(studentemail);
-    console.log(platformid);
-    const q = query(
-        allPlatformProgressRef, 
-        where("studentemail", "==", studentemail), where("platformid", "==" ,platformid));
+    const PlatformProgressRef = collection(db, "platformProgress");
+    //console.log(studentemail);
+    //console.log(platformid);
+    const q = 
+    query(PlatformProgressRef, where("studentemail", "==", studentemail), where("platformid", "==" ,platformid));
     const snapshot = await getDocs(q);
     //console.log(snapshot);
     

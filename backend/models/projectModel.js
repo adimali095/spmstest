@@ -12,28 +12,49 @@ async function getAllProjectsFromDB(){
 }
 
 async function getProjectsOfStudentFromDB(studentemail) {
-    try {
-        const allProjectRef = collection(db, "projects");
-        const q = query(allProjectRef, where("studentemail", "==", studentemail));
-        const snapshot = await getDocs(q);
-
-        if (snapshot.empty) {
-            return [];
-        }
-
-        const docs = [];
-        snapshot.forEach(doc => docs.push(doc.data()));
-
-        return docs;
-    } catch (error) {
-        console.error("Error while getting projects from database:", error);
-        throw new Error("Error while getting projects from database");
+    const allProjectRef = collection(db, "projects");
+    const q = query(allProjectRef, where("studentemail", "==", studentemail));
+    const snapshot = await getDocs(q);
+    if (snapshot.empty) {
+        return [];
     }
+    const docs = [];
+    snapshot.forEach(doc => docs.push(doc.data()));
+    return docs;
+    
 }
 
-async function addProjectToDB(projectid, projectData) {
-    const projectRef = doc(db, "projects", projectid);
-    await setDoc(projectRef, projectData);
+async function getSpecificProjectFromDB(projectid) {
+    const ProjectRef = doc(db, "projects", String(projectid));
+    const docc = await getDoc(ProjectRef);
+    if(!docc.exists){
+        return null;
+    }
+    return docc.data();    
+}
+
+async function getProjectIDFromDB(studentemail,projectname){
+    //console.log(studentemail);
+    //console.log(projectname);
+    const ProjectRef = collection(db, "projects");
+    const q = query(ProjectRef, where("studentemail", "==", studentemail) , where("projectname","==",projectname));
+    const snapshot = await getDocs(q);
+    //console.log(snapshot);
+    
+    const docs = [];
+    snapshot.forEach(doc => docs.push(doc.id));
+    console.log(docs);
+    if(docs.length !== 0){
+        const res = {projectid : docs[0] }
+        console.log(res); 
+        return res ;
+    }
+    return undefined;
+}
+
+async function addProjectToDB(projectData) {
+    const projectRef = collection(db, "projects");
+    const res = await addDoc(projectRef, projectData);
     return true;
 }
 
@@ -49,4 +70,4 @@ async function deleteProjectFromDB(projectid){
     return res;
 }
 
-module.exports ={addProjectToDB, updateProjectInDB, deleteProjectFromDB, getAllProjectsFromDB, getProjectsOfStudentFromDB};
+module.exports ={addProjectToDB, updateProjectInDB, deleteProjectFromDB, getAllProjectsFromDB, getProjectsOfStudentFromDB, getProjectIDFromDB, getSpecificProjectFromDB};

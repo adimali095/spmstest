@@ -1,9 +1,8 @@
 const {db} = require("../config/firebase-client");
 const {collection,getDocs,getDoc, updateDoc, deleteField, arrayRemove, doc,query,where, queryEqual, addDoc, setDoc, deleteDoc} = require("firebase/firestore")
 
-async function checkIfPlatformExists(platformname){
-    const platformid = await getPlatformIDFromDB(platformname);
-    const docRef = doc(db, "platforms", platformid.platformid);
+async function checkIfPlatformExists(platformid){
+    const docRef = doc(db, "platforms", platformid);
     const docSnap = await getDoc(docRef);
     //console.log(docSnap.exists());
     return docSnap.exists();
@@ -12,9 +11,7 @@ async function checkIfPlatformExists(platformname){
 async function getPlatformIDFromDB(platformname){
     //platformname should be unique
     const allcertificateRef = collection(db, "platforms");
-    const q = query(
-        allcertificateRef, 
-        where("platformname","==",platformname));
+    const q = query(allcertificateRef, where("platformname","==",platformname));
     const snapshot = await getDocs(q);
     //console.log(snapshot);
     
@@ -67,7 +64,7 @@ async function deletePlatformFromDB(platformid){
     return res;
 }
 
-const deletePlatformFieldFromArrayInDB = async (platformid,fieldname)=>{
+async function deletePlatformFieldFromArrayInDB(platformid,fieldname){
     const platformRef = doc(db,"platforms",platformid);
    // console.log(platformRef);
     const docSnap = await getDoc(platformRef);
@@ -91,8 +88,6 @@ const deletePlatformFieldFromArrayInDB = async (platformid,fieldname)=>{
         console.log('No such document!');
         return false;
     }
-
-    //await updateDoc(platformRef, { [fieldname ]: deleteField() });
 }
 
 const deletePlatformFielFromDB = async (platformid,fieldname)=>{

@@ -8,8 +8,8 @@ const addPlatform = async (req, res) => {
             platform[String(key)] = req.body[key];
         }
 
-        if(!platform.platformname){
-            const reply = { "error": { "code": 401, "message": "Platform Name not provided" } }
+        if(!platform.platformname || !platform.mentoremail || !platform.platformfields){
+            const reply = { "error": { "code": 401, "message": "Manadatory to provide platformname, mentoremail and platformfields." } }
             return res.status(401).json(reply);
         }
         if((await getPlatformIDFromDB(platform.platformname) ) )
@@ -30,7 +30,7 @@ const addPlatform = async (req, res) => {
     } catch (error) {
         console.error(error);
         return res.status(500).json({
-            error: "Internal Server Error",
+            error: "Error!",
             details: error.message
         });
     }
@@ -43,18 +43,23 @@ const updatePlatform = async (req, res) => {
             platform[String(key)] = req.body[key];
         }
 
-       // const platformid = await getPlatformIDFromDB(platform.platformname);
+        //const platformid = await getPlatformIDFromDB(platform.platformname);
+        if(!platform.platformid){
+            const reply = { "error": { "code": 401, "message": "platformid not provided!" } };
+            return res.status(401).json(reply);
+        }
+
         const result = await updatePlatformInDB(platform.platformid, platform);
         const successRes = {
             success: true,
             message: "Platform updated Successfully!",
-            // data: project
+            data: platform
         };
         return res.status(200).json(successRes);
     } catch (error) {
         console.error(error);
         return res.status(500).json({
-            error: "Internal Server Error",
+            error: "Error!",
             details: error.message
         });
     }
@@ -64,6 +69,11 @@ const deletePlatform = async(req, res) => {
     try {
         const { platformid } = req.body;
         //const platformid = await getPlatformIDFromDB(platformname);
+        if(!platformid){
+            const reply = { "error": { "code": 401, "message": "platformid not provided!" } };
+            return res.status(401).json(reply);
+        }
+
         const result = await deletePlatformFromDB(platformid);
         const successRes = {
             success: true,
@@ -74,7 +84,7 @@ const deletePlatform = async(req, res) => {
     } catch (error) {
         console.error(error);
         return res.status(500).json({
-            error: "Internal Server Error",
+            error: "Error while deleting record.",
             details: error.message
         });
     }
@@ -102,6 +112,10 @@ const getPlatform = async ( req, res ) => {
     try{
         const {platformid} = req.body; 
       //const platformid = await getPlatformIDFromDB(platformname);
+        if(!platformid){
+            const reply = { "error": { "code": 401, "message": "platformid not provided!" } };
+            return res.status(401).json(reply);
+        }
         const result = await getSpecificPlatformFromDB(platformid);
         const successRes = {
             success: true,
@@ -150,7 +164,12 @@ const deletePlatformFieldFromArray = async (req, res) => {
     try{
         const {platformid, fieldname} = req.body; 
         //const platformid = await getPlatformIDFromDB(platformname);
-        console.log(platformid);
+        //console.log(platformid);
+        if(!platformid || !fieldname){
+            const reply = { "error": { "code": 401, "message": "Platfomid and Fieldname of platformfields array is not provided." } }
+            return res.status(401).json(reply);
+        }
+
         const result = await deletePlatformFieldFromArrayInDB(platformid, fieldname);
         const successRes = {
             success: true,
@@ -162,7 +181,7 @@ const deletePlatformFieldFromArray = async (req, res) => {
     catch(error){
         console.error(error);
         return res.status(500).json({
-            error: "Internal Server Error",
+            error: "Error!",
             details: error.message
         });
     }
@@ -172,6 +191,10 @@ const deletePlatformField = async (req, res) => {
     try{
         const {platformid, fieldname} = req.body; 
         // const platformid = await getPlatformIDFromDB(platformname);
+        if(!platformid || !fieldname){
+            const reply = { "error": { "code": 401, "message": "Platfomid and Fieldname not provided." } }
+            return res.status(401).json(reply);
+        }
         console.log(platformid);
         const result = await deletePlatformFielFromDB(platformid, fieldname);
         const successRes = {
@@ -184,7 +207,7 @@ const deletePlatformField = async (req, res) => {
     catch(error){
         console.error(error);
         return res.status(500).json({
-            error: "Internal Server Error",
+            error: "Error while deleting platfrom field.",
             details: error.message
         });
     }

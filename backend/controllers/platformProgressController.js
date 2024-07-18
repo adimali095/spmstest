@@ -1,3 +1,4 @@
+const { checkIfPlatformExists } = require( '../models/platformModel' );
 const { getPlatformProgressIDFromDB, addPlatformProgressToDB, updatePlatformProgressInDB, deletePlatformProgressFromDB, getAllPlatformProgressesFromDB, getPlatformProgressFromDB } = require('../models/platformProgressModel');
 const { getAuth } = require('firebase/auth');
 
@@ -9,6 +10,16 @@ const addPlatformProgress = async (req, res) => {
             platformProgress[String(key)] = req.body[key];
         }
        
+        if(!platformProgress.platformid || !platformProgress.studentemail || !platformProgress.mentoremail || !platformProgress.populatedfields){
+            const reply = { "error": { "code": 401, "message": "Mandatory to provide platformid, studentemail, mentoremail and populatedfields(fiels of corresponding platform)." } };
+            return res.status(401).json(reply);
+        }
+
+        if(!(await checkIfPlatformExists(platformProgress.platformid)))
+        {
+            return res.status(200).json({"message" : "platform does not exist!"});
+        }
+
         const result = await addPlatformProgressToDB(platformProgress);
         const successRes = {
             success: true,
@@ -19,7 +30,7 @@ const addPlatformProgress = async (req, res) => {
     } catch (error) {
         console.error(error);
         return res.status(500).json({
-            error: "Internal Server Error",
+            error: "Error while adding platform progress.",
             details: error.message
         });
     }
@@ -28,11 +39,16 @@ const addPlatformProgress = async (req, res) => {
 const updatePlatformProgress = async (req, res) => {
     try {
         const platformProgress = {};
-        //req.body = platformid, studentemail, platformprogress(multiple fields like rank, noOfQuestionsSolved, stars)
+        //req.body = platformprogressid through preRequest script and other fields to be updated
         for (const key in req.body) {
             platformProgress[String(key)] = req.body[key];
         }
        
+        if(!platformProgress.platformprogressid){
+            const reply = { "error": { "code": 401, "message": "platformprogressid not provided." } };
+            return res.status(401).json(reply);
+        }
+
         console.log(platformProgress.platformprogressid);
         const result = await updatePlatformProgressInDB(platformProgress.platformprogressid, platformProgress);
         const successRes = {
@@ -44,7 +60,7 @@ const updatePlatformProgress = async (req, res) => {
     } catch (error) {
         console.error(error);
         return res.status(500).json({
-            error: "Internal Server Error",
+            error: "Error while updating platformprogress",
             details: error.message
         });
     }
@@ -53,6 +69,11 @@ const updatePlatformProgress = async (req, res) => {
 const deletePlatformProgress = async(req, res) => {
     try {
         const { platformprogressid } = req.body;
+        if(!platformprogressid){
+            const reply = { "error": { "code": 401, "message": "platformprogressid not provided." } };
+            return res.status(401).json(reply);
+        }
+
         console.log(platformprogressid);
         const result = await deletePlatformProgressFromDB(platformprogressid);
        // console.log(result);
@@ -64,7 +85,7 @@ const deletePlatformProgress = async(req, res) => {
     } catch (error) {
         console.error(error);
         return res.status(500).json({
-            error: "Internal Server Error",
+            error: "Error while deleting platformprogress record.",
             details: error.message
         });
     }
@@ -82,29 +103,38 @@ const getAllPlatformProgresses = async(req, res) => {
     } catch (error) {
         console.error(error);
         return res.status(500).json({
-            error: "Internal Server Error",
+            error: "Error while getting all platform progresses.",
             details: error.message
         });
     }
 }
 
-const getPlatformProgress = async(req, res) => {
-    try {       
-        const result = await getPlatformProgressFromDB(req.body.platformid, req.body.studentemail);
+const getPlatformProgress = async ( req, res ) => {
+    try{
+        const {platformprogressid} = req.body; 
+      //const platformid = await getPlatformIDFromDB(platformname);
+
+        if(!platformprogressid){
+            const reply = { "error": { "code": 401, "message": "platformprogressid not provided." } };
+            return res.status(401).json(reply);
+        }
+        const result = await getPlatformProgressFromDB(platformprogressid);
+        console.log(result);
         const successRes = {
             success: true,
             message: "Platforms Progress got Successfully!",
-            Data: result
+            data: result
         };
         return res.status(200).json(successRes);
-    } catch (error) {
+    }
+    catch(error){
         console.error(error);
         return res.status(500).json({
-            error: "Internal Server Error",
+            error: "Error while getting platform progress.",
             details: error.message
         });
     }
-}
+};
 
 const getPlatformProgressID = async (req,res)=>{
     const {platformid, studentemail} = req.body;
@@ -116,7 +146,7 @@ const getPlatformProgressID = async (req,res)=>{
         const platformprogressobj = await getPlatformProgressIDFromDB(platformid, studentemail);
         if(!platformprogressobj){
             const reply = { "error": { "code": 404, "message": "Platform Progress does not exist!" } }
-            return res.status(401).json(reply);            
+            return res.status(404).json(reply);            
         }
         const successRes = {
             success: true,
@@ -127,7 +157,7 @@ const getPlatformProgressID = async (req,res)=>{
     }
     catch(error){
         console.log(error.message);
-        const reply = { "error": { "code": 500, "message": "Internal Server Error" } }
+        const reply = { "error": { "code": 500, "message": "Error!" } }
         return res.status(500).json(reply);
     }
 }

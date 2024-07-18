@@ -12,29 +12,20 @@ async function getAllEventsFromDB(){
 }
 
 async function getEventOfStudentFromDB(studentemail) {
-    try {
-        const allEventRef = collection(db, "events");
-        const q = query(allEventRef, where("studentemail", "==", studentemail));
-        const snapshot = await getDocs(q);
-
-        if (snapshot.empty) {
-            return [];
-        }
-
-        const docs = [];
-        snapshot.forEach(doc => docs.push(doc.data()));
-
-        return docs;
-    } catch (error) {
-        console.error("Error while getting events from database:", error);
-        throw new Error("Error while getting events from database");
-    }
+    const allEventRef = collection(db, "events");
+    const q = query(allEventRef, where("studentemail", "==", studentemail));
+    const snapshot = await getDocs(q);
+    console.log(snapshot);
+    
+    const docs = [];
+    snapshot.forEach(doc => docs.push(doc.data()));
+    return docs;
 }
 
-async function addEventToDB(eventid, eventData) {
-    const eventRef = doc(db, "events", eventid);
-    await setDoc(eventRef, eventData);
-    return true;
+async function addEventToDB(eventData) {
+    const eventRef = collection(db, "events");
+    const res = await addDoc(eventRef, eventData);
+    return res;
 }
 
 async function updateEventInDB(eventid,eventData){
@@ -49,4 +40,33 @@ async function deleteEventFromDB(eventid){
     return res;
 }
 
-module.exports ={addEventToDB, updateEventInDB, deleteEventFromDB, getAllEventsFromDB, getEventOfStudentFromDB};
+async function getEventIDOfStudentFromDB(eventname, studentemail){
+    const eventRef = collection(db, "events");
+    const q = query(
+        eventRef, 
+        where("studentemail", "==", studentemail) , 
+        where("eventname","==", eventname));
+    const snapshot = await getDocs(q);
+    //console.log(snapshot);
+    
+    const docs = [];
+    snapshot.forEach(doc => docs.push(doc.id));
+    console.log(docs);
+    if(docs.length !== 0){
+        const res = {eventid : docs[0] }
+        console.log(res); 
+        return res ;
+    }
+    return undefined;
+}
+
+async function getSpecificEventFromDB(eventid) {
+    const EventRef = doc(db, "events", String(eventid));
+    const docc = await getDoc(EventRef);
+    if(!docc.exists){
+        return null;
+    }
+    return docc.data();    
+}
+
+module.exports ={addEventToDB, updateEventInDB, deleteEventFromDB, getAllEventsFromDB, getSpecificEventFromDB, getEventOfStudentFromDB, getEventIDOfStudentFromDB};
