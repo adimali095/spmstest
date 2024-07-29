@@ -94,6 +94,7 @@ async function checkIfCertificateExistInStorage(certificateid)
         return true;
     }
     catch(e){
+        console.log("error while getting data from storage file,returning false");
         return false;
     }
 }   
@@ -109,7 +110,9 @@ async function deleteCertificateFromDB(certificateid){
     }
     
     const certificateRef = doc(db,"certificates",certificateid);
+    console.log("before deletedoc");
     const res = await deleteDoc(certificateRef);
+    console.log("after deletedoc");
     console.log(typeof(certificateid));
     // console.log(certificateRef);
     console.log(res);
