@@ -38,6 +38,7 @@ const {addParentToDB} = require("../models/parentModel");
 const signupUser = async (req, res) => {
     //const { email, password, role, studentPRN } = req.body;
     const {role} = req.body;
+    console.log(req.body);
     try {
         if(role === "student"){
             const {email,password,prn} = req.body;
