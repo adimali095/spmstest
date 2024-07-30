@@ -4,6 +4,7 @@ const { getAuth, signInWithEmailAndPassword ,createUserWithEmailAndPassword,upda
 const {addStudentToDB} = require("../models/studentModel");
 const {addMentorToDB} = require("../models/mentorModel");
 const {addParentToDB} = require("../models/parentModel");
+const {addUserToDB,getUserFromDB,deleteUserFromDB} = require("../models/userModel");
 
 /* async (req,res) =>
 {
@@ -34,7 +35,17 @@ const {addParentToDB} = require("../models/parentModel");
 
 }
 */
-
+const logCustomClaims = async (user) => {
+    try {
+      const userRecord = await admin.auth().getUser(user.uid);
+      
+      const customClaims = userRecord.customClaims;
+      
+      console.log(`Custom claims for used ${user.uid} : `, customClaims);
+    } catch (error) {
+      console.error(`Error retrieving custom claims for user ${user.uid} : `, error);
+    }
+  };
 const signupUser = async (req, res) => {
     //const { email, password, role, studentPRN } = req.body;
     const {role} = req.body;
@@ -59,6 +70,8 @@ const signupUser = async (req, res) => {
 
             //creation of user in firbase authentication feature
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+            //console.log(user);
             /*
             const userRecord = await admin.auth().createUser({
                 email: email,
@@ -69,7 +82,8 @@ const signupUser = async (req, res) => {
             */
     
             // Add custom claims
-            
+            //await admin.auth().setCustomUserClaims(user.uid, { prn: prn });
+            //logCustomClaims(user);
             //updation of user in firbase authentication feature
             await updateProfile(userCredential.user, {
                 role: role,
@@ -83,12 +97,20 @@ const signupUser = async (req, res) => {
             });*/
 
 
+            const newstudentuser = {
+                email : email,
+                prn : prn,
+                role : role
+            }
+            await addUserToDB(newstudentuser);
+
             //Actual entry to database
             const newstudent = {
                 email : email,
                 prn : prn,
                 role : role
             }
+            
             await addStudentToDB(newstudent);
             // Return the user record
             //res.status(200).send(`User created successfully!<br> Email : ${email}<br>PRN : ${studentPRN}<br>Role : ${role}`);
@@ -137,6 +159,13 @@ const signupUser = async (req, res) => {
             });
             */
 
+
+            const newmentoruser = {
+                email : email,
+                mentorid : mentorid,
+                role : role
+            }
+            await addUserToDB(newmentoruser);
             const newmentor = {
                 email : email,
                 mentorid : mentorid,
@@ -227,16 +256,59 @@ const signupUser = async (req, res) => {
     }
 };
 const loginUser = async (req, res) => {
-    const { email, password } = req.body;
+    const { role,prn,mentorid,email, password } = req.body;
+    console.log(`email in body : ${email}`)
     try {
+        let passedemail;
+        /*
         if (!email || !password) {
             return res.status(400).json({ error: "Email and password are required" });
+        }*/
+        if (!password) {
+            return res.status(400).json({ error: "Password field is required !" });
         }
-
+        passedemail = email;
+        if(role === "student")
+        {
+            if(!email && !prn)
+            {
+                return res.status(400).json({ error: "Prn or email are required" });
+            }
+            else if(!email && prn)
+            {
+                const studentdata = await getUserFromDB("prn",prn);
+                //console.log(studentdata);
+                passedemail = studentdata.email;
+            }
+            else{
+                passedemail = email;
+            }
+        }
+        if(role === "mentor")
+        {
+            if(!email && !mentorid)
+            {
+                return res.status(400).json({ error: "Mentorid or email are required" });
+            }
+            else if(!email && mentorid)
+            {
+                const mentordata =await getUserFromDB("mentorid",mentorid);
+                passedemail = mentordata.email;
+            }
+            else{
+                passedemail = email;
+            }
+        }
+        console.log(passedemail);
+        const finalemail = passedemail;
         // Sign in the user with email and password
         //const userCredential = await admin.auth().signInWithEmailAndPassword(email, password);
         const auth = getAuth(app);
-        const userCredential = await signInWithEmailAndPassword(auth,email,password);
+
+        //const userCredential = await signInWithEmailAndPassword(auth,email,password);
+        const userCredential = await signInWithEmailAndPassword(auth,finalemail,password);
+        
+        
         //const userCredential = await admin.auth().signInWithEmailAndPassword(email, password)
         //const userCredential = await admin.auth().signInWithEmailAndPassword(email, password);
         // Retrieve the ID token from the user credential
@@ -266,7 +338,7 @@ const loginUser = async (req, res) => {
             "error" : 
             { 
                 "code" : 500,
-                "message" : "Internal server error" 
+                "message" : "Internal server error : " + error.message
             }
         }
         res.status(500).json(errorRes);

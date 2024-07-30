@@ -129,14 +129,13 @@ const updateCertificate = async (req, res) => {
 const deleteCertificate = async(req, res) => {
     try {
         const { certificateid } = req.body;
-
         if (!certificateid) {
             return res.status(400).json({
                 error: "Bad Request",
                 details: "certificateid is required"
             });
         }
-        console.log(typeof(certificateid));
+        console.log(certificateid);
         const result = await deleteCertificateFromDB(certificateid);
         const successRes = {
             success: true,
@@ -282,7 +281,7 @@ const uploadCertificateFile = async (req, res) => {
             return res.status(401).json(reply);
         }
 
-        
+        //console.log(certificateId);
         if (!file) {
             const reply = { "error": { "code": 401, "message": "No file uploaded" } }
             return res.status(401).json(reply);
