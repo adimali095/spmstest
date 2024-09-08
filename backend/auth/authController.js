@@ -5,6 +5,7 @@ const {addStudentToDB} = require("../models/studentModel");
 const {addMentorToDB} = require("../models/mentorModel");
 const {addParentToDB} = require("../models/parentModel");
 const {addUserToDB,getUserFromDB,deleteUserFromDB} = require("../models/userModel");
+const {setUserRole, decodeToken} = require("../config/adminHelpers");
 
 /* async (req,res) =>
 {
@@ -80,7 +81,8 @@ const signupUser = async (req, res) => {
                 disabled: false,
             });
             */
-    
+            const uid = userCredential.user.uid;
+            await setUserRole(uid, role);
             // Add custom claims
             //await admin.auth().setCustomUserClaims(user.uid, { prn: prn });
             //logCustomClaims(user);
@@ -147,6 +149,9 @@ const signupUser = async (req, res) => {
             });
             
             */
+
+            const uid = userCredential.user.uid;
+            await setUserRole(uid, role);
             await updateProfile(userCredential.user, {
                 role: role,
                 mentorid: mentorid || null
@@ -199,6 +204,9 @@ const signupUser = async (req, res) => {
             });
             
             */
+
+            const uid = userCredential.user.uid;
+            await setUserRole(uid, role);
             await updateProfile(userCredential.user, {
                 role: role,
                 parentphone: parentphone || null
@@ -314,6 +322,7 @@ const loginUser = async (req, res) => {
         // Retrieve the ID token from the user credential
         const idToken = await userCredential.user.getIdToken();
 
+        decodeToken(idToken);
         // Return the authentication token to the client
         res.status(200).json({
             success: true,
