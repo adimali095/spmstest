@@ -1,6 +1,7 @@
 // app.js
 require("dotenv").config();
 const express = require("express");
+const cors = require('cors');
 const bodyParser = require('body-parser');
 const studentRoutes = require("./routes/studentRoutes");
 const mentorRoutes = require("./routes/mentorRoutes");
@@ -14,6 +15,7 @@ const authRoute = require("./auth/authRoutes");
 
 const app = express();
 
+app.use(cors());
 app.use(bodyParser.json());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));

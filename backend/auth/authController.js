@@ -1,362 +1,176 @@
-const {admin} = require("../config/firebase");
-const {app} = require("../config/firebase-client")
-const { getAuth, signInWithEmailAndPassword ,createUserWithEmailAndPassword,updateProfile} =require("firebase/auth");
-const {addStudentToDB} = require("../models/studentModel");
-const {addMentorToDB} = require("../models/mentorModel");
-const {addParentToDB} = require("../models/parentModel");
-const {addUserToDB,getUserFromDB,deleteUserFromDB} = require("../models/userModel");
+const { app } = require("../config/firebase-client");
+const { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile } = require("firebase/auth");
+const { addStudentToDB } = require("../models/studentModel");
+const { addMentorToDB } = require("../models/mentorModel");
+const { addParentToDB } = require("../models/parentModel");
+const { addUserToDB, getUserFromDB } = require("../models/userModel");
+const { setUserRole, decodeToken,setUserCustomClaims,logCustomClaims } = require("../config/adminHelpers");
 
-/* async (req,res) =>
-{
-    const {email,password,role} = req.body;
-    try
-    {
-        if(!req.body.email){
-            return res.status(404).json({"Error 401" : "Please povide email"})
-        }
-        const userRecord = await admin.auth().createUser
-        (
-            {
-            email : req.body.email,
-            password : req.body.password,
-            role : req.body.role,
-            emailVerified : false,
-            disabled : false
-            }
-        );
-        //userRecord.setCu
-        res.status(200).json(userRecord);
-    }
-    catch(error)
-    {
-        console.log(error);
-        res.status(500).json({"Error 500" : "Internal Server Error"})
-    }
-
-}
-*/
-const logCustomClaims = async (user) => {
-    try {
-      const userRecord = await admin.auth().getUser(user.uid);
-      
-      const customClaims = userRecord.customClaims;
-      
-      console.log(`Custom claims for used ${user.uid} : `, customClaims);
-    } catch (error) {
-      console.error(`Error retrieving custom claims for user ${user.uid} : `, error);
-    }
-  };
 const signupUser = async (req, res) => {
-    //const { email, password, role, studentPRN } = req.body;
-    const {role} = req.body;
+    const { role } = req.body;
+
     try {
-        if(role === "student"){
-            const {email,password,prn} = req.body;
-            if (!email || !prn) {
-                const errorRes = 
-                {
-                    "error" : 
-                    { 
-                        "code" : 401,
-                        "message" : "Required fields not provided !" 
-                    }
-                }
-                return res.status(401).json(errorRes);
-            }
-    
-            // Create the user
-            const auth = getAuth(app);
-
-            //creation of user in firbase authentication feature
-            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            const user = userCredential.user;
-            //console.log(user);
-            /*
-            const userRecord = await admin.auth().createUser({
-                email: email,
-                password: password,
-                emailVerified: false,
-                disabled: false,
-            });
-            */
-    
-            // Add custom claims
-            //await admin.auth().setCustomUserClaims(user.uid, { prn: prn });
-            //logCustomClaims(user);
-            //updation of user in firbase authentication feature
-            await updateProfile(userCredential.user, {
-                role: role,
-                prn: prn || null
-            });
-            
-            /*
-            await admin.auth().setCustomUserClaims(userRecord.uid, {
-                role: role,
-                prn : prn || null, // If studentPRN is not provided, set it to null
-            });*/
-
-
-            const newstudentuser = {
-                email : email,
-                prn : prn,
-                role : role
-            }
-            await addUserToDB(newstudentuser);
-
-            //Actual entry to database
-            const newstudent = {
-                email : email,
-                prn : prn,
-                role : role
-            }
-            
-            await addStudentToDB(newstudent);
-            // Return the user record
-            //res.status(200).send(`User created successfully!<br> Email : ${email}<br>PRN : ${studentPRN}<br>Role : ${role}`);
-            const successRes = 
-            { 
-                "success" : true,
-                "message" : "Student profile created !",
-                "data" : newstudent
-            };
-            res.status(201).json(successRes); 
-        }   
-        if(role === "mentor"){
-            const {email,mentorid,password} = req.body;
-            if(!email || !mentorid){
-                const errorRes = 
-                {
-                    "error" : 
-                    { 
-                        "code" : 401,
-                        "message" : "Required fields not provided !" 
-                    }
-                }
-                return res.status(401).json(errorRes);
-            }
-
-            const auth = getAuth(app);
-            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            /*
-            const userRecord = await admin.auth().createUser({
-                email: email,
-                password: password,
-                emailVerified: false,
-                disabled: false,
-            });
-            
-            */
-            await updateProfile(userCredential.user, {
-                role: role,
-                mentorid: mentorid || null
-            });
-            
-            /*
-            await admin.auth().setCustomUserClaims(userRecord.uid, {
-                role: role,
-                mentorid : mentorid || null, // If studentPRN is not provided, set it to null
-            });
-            */
-
-
-            const newmentoruser = {
-                email : email,
-                mentorid : mentorid,
-                role : role
-            }
-            await addUserToDB(newmentoruser);
-            const newmentor = {
-                email : email,
-                mentorid : mentorid,
-                role : role
-            }
-            await addMentorToDB(newmentor);
-            // Return the user record
-            //res.status(200).send(`User created successfully!<br> Email : ${email}<br>PRN : ${studentPRN}<br>Role : ${role}`);
-            const successRes = 
-            { 
-                "success" : true,
-                "message" : "Mentor profile created !",
-                "data" : newmentor
-            };
-            res.status(201).json( successRes ); 
-        }
-        if(role === "parent"){
-            const {parentphone,password} = req.body;
-            if(!parentphone){
-                return res.status(404).json({ "Error 401": "Please provide required credentials" });
-            }
-
-            const auth = getAuth(app);
-            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            /*
-            const userRecord = await admin.auth().createUser({
-                email: email,
-                password: password,
-                emailVerified: false,
-                disabled: false,
-            });
-            
-            */
-            await updateProfile(userCredential.user, {
-                role: role,
-                parentphone: parentphone || null
-            });
-            
-            /*
-            await admin.auth().setCustomUserClaims(userRecord.uid, {
-                role: role,
-                mentorid : mentorid || null, // If studentPRN is not provided, set it to null
-            });
-            */
-
-            const newparent = {
-                email : email,
-                parentphone : parentphone
-            }
-            await addParentToDB(newparent);
-            // Return the user record
-            //res.status(200).send(`User created successfully!<br> Email : ${email}<br>PRN : ${studentPRN}<br>Role : ${role}`);
-            res.status(200).json( { 
-                "success 200" : "User created" , 
-                "Userdata" : 
-                { 
-                    "email" : email , 
-                    "parentphone" : parentphone, 
-                    "role" : role 
-                } 
-            } ); 
-        }
-        
-        
-    } catch (error) {
-        console.error(error);
-        if (error.code === "auth/email-already-in-use")  {
-            const errorRes2 = 
-            {
-                "error" : 
-                { 
-                    "code" : 401,
-                    "message" : "Email already exists !" 
-                }
-            }
-            return res.status(401).json(errorRes2);
-        }
-
-        const errorRes = 
-        {
-            "error" : 
-            { 
-                "code" : 500,
-                "message" : "Internal server error" 
-            }
-        }
-        res.status(500).json(errorRes);
-    }
-};
-const loginUser = async (req, res) => {
-    const { role,prn,mentorid,email, password } = req.body;
-    console.log(`email in body : ${email}`)
-    try {
-        let passedemail;
-        /*
-        if (!email || !password) {
-            return res.status(400).json({ error: "Email and password are required" });
-        }*/
-        if (!password) {
-            return res.status(400).json({ error: "Password field is required !" });
-        }
-        passedemail = email;
-        if(role === "student")
-        {
-            if(!email && !prn)
-            {
-                return res.status(400).json({ error: "Prn or email are required" });
-            }
-            else if(!email && prn)
-            {
-                const studentdata = await getUserFromDB("prn",prn);
-                //console.log(studentdata);
-                passedemail = studentdata.email;
-            }
-            else{
-                passedemail = email;
-            }
-        }
-        if(role === "mentor")
-        {
-            if(!email && !mentorid)
-            {
-                return res.status(400).json({ error: "Mentorid or email are required" });
-            }
-            else if(!email && mentorid)
-            {
-                const mentordata =await getUserFromDB("mentorid",mentorid);
-                passedemail = mentordata.email;
-            }
-            else{
-                passedemail = email;
-            }
-        }
-        console.log(passedemail);
-        const finalemail = passedemail;
-        // Sign in the user with email and password
-        //const userCredential = await admin.auth().signInWithEmailAndPassword(email, password);
         const auth = getAuth(app);
 
-        //const userCredential = await signInWithEmailAndPassword(auth,email,password);
-        const userCredential = await signInWithEmailAndPassword(auth,finalemail,password);
-        
-        
-        //const userCredential = await admin.auth().signInWithEmailAndPassword(email, password)
-        //const userCredential = await admin.auth().signInWithEmailAndPassword(email, password);
-        // Retrieve the ID token from the user credential
-        const idToken = await userCredential.user.getIdToken();
+        if (role === "student") {
+            const { email, password, prn } = req.body;
 
-        // Return the authentication token to the client
-        res.status(200).json({
-            success: true,
-            message: "Login successful",
-            token: idToken
-        });
+            if (!email || !prn) {
+                return res.status(401).json({ error: { code: 401, message: "Required fields not provided!" } });
+            }
+
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            await setUserCustomClaims(user.uid, {role : role , studentprn : prn});
+            
+            //Token MUST BE REFRESHED after adding custom claims or else
+            //it will result in auth/invalid-user-token error
+            const refreshedToken = await user.getIdToken(true);
+            
+            await updateProfile(user, { role, prn: prn || null });
+
+            const newStudentUser = { email, prn, role };
+            await addUserToDB(newStudentUser);
+            await addStudentToDB(newStudentUser);
+
+            return res.status(201).json({ success: true, message: "Student profile created!", data: newStudentUser });
+        }
+
+        if (role === "mentor") {
+            const { email, mentorid, password } = req.body;
+
+            if (!email || !mentorid) {
+                return res.status(401).json({ error: { code: 401, message: "Required fields not provided!" } });
+            }
+
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            await setUserCustomClaims(user.uid, {role : role , mentorid : mentorid});
+
+            //Token MUST BE REFRESHED after adding custom claims or else
+            //it will result in auth/invalid-user-token error
+            const refreshedToken = await user.getIdToken(true);
+            
+            await updateProfile(user, { role, mentorid: mentorid || null });
+
+            const newMentorUser = { email, mentorid, role };
+            await addUserToDB(newMentorUser);
+            await addMentorToDB(newMentorUser);
+
+            return res.status(201).json({ success: true, message: "Mentor profile created!", data: newMentorUser });
+        }
+
+        if (role === "parent") {
+            const { parentphone, password } = req.body;
+
+            if (!parentphone) {
+                return res.status(404).json({ error: { code: 401, message: "Please provide required credentials" } });
+            }
+
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            await setUserCustomClaims(user.uid, {role : role , parentphone : parentphone});
+            
+            //Token MUST BE REFRESHED after adding custom claims or else
+            //it will result in auth/invalid-user-token error
+            const refreshedToken = await user.getIdToken(true);
+            
+
+            await updateProfile(user, { role, parentphone: parentphone || null });
+
+            const newParentUser = { email, parentphone, role };
+            await addParentToDB(newParentUser);
+
+            return res.status(200).json({ success: true, message: "Parent profile created!", data: newParentUser });
+        }
+        if (role === "admin") {
+            const { email, password } = req.body;
+            if (!email || !password) {
+                return res.status(401).json({ error: { code: 401, message: "Required fields not provided!" } });
+            }
+
+            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            const user = userCredential.user;
+
+            await setUserCustomClaims(user.uid, {role : role});
+            
+            //Token MUST BE REFRESHED after adding custom claims or else
+            //it will result in auth/invalid-user-token error
+            const refreshedToken = await user.getIdToken(true);
+            
+            
+            const newAdminUser = { email, role };
+            await addUserToDB(newAdminUser);
+
+            return res.status(201).json({ success: true, message: "Student profile created!", data: newStudentUser });
+        }
     } catch (error) {
-        //console.error("Login error:", error);
-        if (error.code === "auth/user-not-found" || error.code === "auth/wrong-password" || error.code === "auth/invalid-credential")  {
-            const errorRes = 
-            {
-                "error" : 
-                { 
-                    "code" : 401,
-                    "message" : "Invalid email or password" 
-                }
-            }
-            return res.status(401).json(errorRes);
+        console.error(error);
+
+        if (error.code === "auth/email-already-in-use") {
+            return res.status(401).json({ error: { code: 401, message: "Email already exists!" } });
         }
-        const errorRes = 
-        {
-            "error" : 
-            { 
-                "code" : 500,
-                "message" : "Internal server error : " + error.message
-            }
-        }
-        res.status(500).json(errorRes);
+
+        return res.status(500).json({ error: { code: 500, message: "Internal server error" } });
     }
 };
+
+const loginUser = async (req, res) => {
+    let { role, prn, mentorid, email, password,adminCode } = req.body;
+
+    console.log("\n\nemail : ",email,"\nadminCode : ",adminCode);
+    if(!email && adminCode){
+        email = adminCode;
+    }
+    if (!password) {
+        return res.status(400).json({ error: "Password field is required!" });
+    }
+
+    try {
+        let passedEmail = email;
+
+        if (role === "student" && !email && prn) {
+            const studentData = await getUserFromDB("prn", prn);
+            passedEmail = studentData.email;
+        }
+
+        if (role === "mentor" && !email && mentorid) {
+            const mentorData = await getUserFromDB("mentorid", mentorid);
+            passedEmail = mentorData.email;
+        }
+        
+        const auth = getAuth(app);
+        
+        //console.log(passedEmail," ",password);
+        await auth.signOut();
+        //console.log(auth);
+        const userCredential = await signInWithEmailAndPassword(auth, passedEmail, password);
+        const idToken = await userCredential.user.getIdToken();
+        
+        await decodeToken(idToken);
+        
+        return res.status(200).json({ success: true, message: "Login successful", token: idToken });
+    } catch (error) {
+        if (["auth/user-not-found", "auth/wrong-password", "auth/invalid-credential"].includes(error.code)) {
+            return res.status(401).json({ error: { code: 401, message: "Invalid email or password" } });
+        }
+        if (error.code === "auth/invalid-user-token") {
+            return res.status(401).json({ error: { code: 401, message: "Invalid user token" } });
+        }
+        return res.status(500).json({ error: { code: 500, message: `Internal server error: ${error.message}` } });
+    }
+};
+
 const logoutUser = async (req, res) => {
     try {
-        // Client should delete token from local storage, only sending a response
-
-        res.status(200).json({
-            success: true,
-            message: "Logout successful. Please clear your session token on the client side."
-        });
+        return res.status(200).json({ success: true, message: "Logout successful. Please clear your session token on the client side." });
     } catch (error) {
         console.error("Logout error:", error);
-        res.status(500).json({ error: "Internal Server Error" });
+        return res.status(500).json({ error: "Internal Server Error" });
     }
 };
 
-
-module.exports = {signupUser,loginUser,logoutUser};
-
+module.exports = { signupUser, loginUser, logoutUser };

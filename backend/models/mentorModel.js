@@ -95,4 +95,4 @@ async function deleteMentorFromDB(mentorid){
     const res = await deleteDoc(mentorRef);
     return res;
 }
-module.exports ={getAllMentorsFromDB,getMentorFromDB,getMentorMenteesFromDB,addMentorToDB,updateMentorInDB};
+module.exports ={getAllMentorsFromDB,getMentorFromDB,getMentorMenteesFromDB,addMentorToDB,updateMentorInDB,deleteMentorFromDB};

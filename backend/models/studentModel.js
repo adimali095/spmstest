@@ -1,6 +1,6 @@
 //const {db} = require("../config/firebase");
 const {db} = require("../config/firebase-client");
-const {collection,getDocs,getDoc, doc, setDoc} = require("firebase/firestore")
+const {collection,getDocs,getDoc, doc, setDoc,deleteDoc} = require("firebase/firestore")
 const {getAuth} = require("firebase/auth");
 
 
@@ -41,6 +41,7 @@ async function updateStudentInDB(PRN, updatedData) {
     return res;
 }
 async function deleteStudentFromDB(PRN) {
+    //console.log("\nPRN : ",PRN);
     const docRef = doc(db, "students", String(PRN));
     await deleteDoc(docRef);
 }

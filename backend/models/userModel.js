@@ -37,7 +37,9 @@ async function getUserFromDB(field, value) {
         res = query(collection(db, "users"), where("prn", "==", value));
     } else if (field === 'mentorid') {
         res = query(collection(db, "users"), where("mentorid", "==", value));
-    } else {
+    } else if(field === 'email'){
+        res = query(collection(db, "users"), where("email", "==", value));
+    }else {
         throw new Error('Unsupported field for querying');
     }
 

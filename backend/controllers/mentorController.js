@@ -3,7 +3,8 @@ const {
     getMentorFromDB,
     getMentorMenteesFromDB,
     addMentorToDB,
-    updateMentorInDB
+    updateMentorInDB,
+    deleteMentorFromDB
 } = require("../models/mentorModel");
 
 const getAllMentors = async (req, res) => {
@@ -155,6 +156,7 @@ const updateMentor = async (req, res) => {
             }
             mentor[key] = req.body[key];
         }
+        console.log(mentor);
         if (!mentor.mentorid) {
             return res.status(400).send({
                 "error": {
@@ -164,9 +166,7 @@ const updateMentor = async (req, res) => {
             });
         }
         const res2 = await updateMentorInDB(mentor.mentorid, mentor);
-        if (!res2) {
-            return res.status(404).send("<h4>Mentor not found or mentees with specified prns do not exist</h4>");
-        }
+        
         const successRes = {
             "success": true,
             "message": "Mentor Updated Successfully!",
@@ -184,5 +184,19 @@ const updateMentor = async (req, res) => {
         return res.status(500).send(reply);
     }
 }
+const deleteMentor = async(req,res)=>{
+    res.setHeader('Content-Type', 'application/json');
+    try {
+        const {mentorid} = req.body;
+        console.log("mentorid ",mentorid);
+        const re = await deleteMentorFromDB(mentorid);
+        var reply = { "success": true, "message": "Mentor data deleted successfully"};
+        res.status(200).json(reply)
+    } catch (error) {
+        console.log(error);
+        var reply = { "error": { "code": 500, "message": "Internal server error" } };
+        res.status(500).json(reply)
+    }
+}
 
-module.exports = { getAllMentors, getMentor, getMentorMentees, addMentor, updateMentor };
+module.exports = { getAllMentors, getMentor, getMentorMentees, addMentor, updateMentor,deleteMentor };

@@ -2,7 +2,8 @@ const {
     getAllStudentsFromDB,
     getStudentFromDB,
     addStudentToDB,
-    updateStudentInDB
+    updateStudentInDB,
+    deleteStudentFromDB
 } = require("../models/studentModel");
 
 const getAllStudents = async (req, res) => {
@@ -51,12 +52,14 @@ const getStudent = async (req, res) => {
 
 const addStudent = async (req, res) => {
     res.setHeader('Content-Type', 'application/json');
+    console.log("At add student");
     try {
         const student = {};
         for (const key in req.body) {
             student[String(key)] = req.body[key];
         }
-        //console.log(student);
+
+        console.log(student);
         const re = await addStudentToDB(student);
         //console.log(re);
         var reply = { "success": true, "Message": "Student data added successfully", "data": student };
@@ -86,5 +89,20 @@ const updateStudent = async (req, res) => {
         res.status(500).json(reply)
     }
 }
+const deleteStudent = async (req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    try {
+        const {prn,studentToDelete} = req.body;
+        console.log(req.body);
+        console.log("\n\nPRN : ",prn,"\nStudent To Delete : ",studentToDelete);
+        const re = await deleteStudentFromDB(prn);
+        var reply = { "success": true, "message": "Student data deleted successfully"};
+        res.status(200).json(reply)
+    } catch (error) {
+        console.log(error);
+        var reply = { "error": { "code": 500, "message": "Internal server error" } };
+        res.status(500).json(reply)
+    }
+}
 
-module.exports = { getAllStudents, getStudent, addStudent, updateStudent }
+module.exports = { getAllStudents, getStudent, addStudent, updateStudent,deleteStudent }
