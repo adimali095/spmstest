@@ -10,11 +10,6 @@
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.23.0",
     "react-scripts": "^5.0.1",
-<<<<<<< HEAD
-    "route": "^0.2.5",
-    "routes": "^2.1.0",
-=======
->>>>>>> d1673631cc42d39e263879be26939a0543883cc6
     "web-vitals": "^2.1.4"
   },
   "scripts": {
