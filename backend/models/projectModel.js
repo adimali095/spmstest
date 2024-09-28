@@ -15,9 +15,6 @@ async function getProjectsOfStudentFromDB(studentemail) {
     const allProjectRef = collection(db, "projects");
     const q = query(allProjectRef, where("studentemail", "==", studentemail));
     const snapshot = await getDocs(q);
-    if (snapshot.empty) {
-        return [];
-    }
     const docs = [];
     snapshot.forEach(doc => docs.push(doc.data()));
     return docs;

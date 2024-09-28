@@ -40,4 +40,10 @@ async function setUserCustomClaims(uid, customClaimsObject) {
     }
 }
 
-  module.exports = {decodeToken,setUserRole,logCustomClaims,setUserCustomClaims};
+async function getUserFromUID( UIDString ) {
+    const user = await admin.auth().getUser(UIDString);
+    return user;
+}
+
+
+  module.exports = {decodeToken,setUserRole,logCustomClaims,setUserCustomClaims,getUserFromUID};

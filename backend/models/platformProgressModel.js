@@ -37,6 +37,19 @@ async function getAllPlatformProgressesFromDB(){
     return platformProgresses;
 }
 
+async function getAllPlatformProgressesOfStudentFromDB(studentemail) {
+    const platformProgressRef = collection(db, "platformProgress");
+    const q = query(platformProgressRef, where("studentemail", "==", studentemail));
+    const snapshot = await getDocs(q);
+    const platformProgresses = [];
+    snapshot.forEach(doc => {
+        platformProgresses.push(doc.data());
+    });
+
+    //console.log("Platform progress array: ", platformProgresses);
+    return platformProgresses;
+}
+
 async function getPlatformProgressFromDB(platformprogressid) {
     const PlatformProgressRef = doc(db, "platformProgress", String(platformprogressid));
     const docc = await getDoc(PlatformProgressRef);
@@ -87,4 +100,4 @@ async function getPlatformProgressIDFromDB(platformid, studentemail){
 }
 
 module.exports =
-{ getPlatformProgressIDFromDB, addPlatformProgressToDB, updatePlatformProgressInDB, deletePlatformProgressFromDB, getAllPlatformProgressesFromDB, getPlatformProgressFromDB};
+{ getPlatformProgressIDFromDB, addPlatformProgressToDB, updatePlatformProgressInDB, deletePlatformProgressFromDB, getAllPlatformProgressesFromDB, getPlatformProgressFromDB, getAllPlatformProgressesOfStudentFromDB};

@@ -28,6 +28,7 @@ async function getStudentFromDB(PRN){
     //const student = data.students.find(student => student.PRN === PRN);
     //return student || null;
 }
+
 async function addStudentToDB(student){
     //console.log(student);
     //const studentRef = await db.collection("students").doc(student.prn);

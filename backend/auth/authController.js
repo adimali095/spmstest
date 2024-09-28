@@ -4,7 +4,7 @@ const { addStudentToDB } = require("../models/studentModel");
 const { addMentorToDB } = require("../models/mentorModel");
 const { addParentToDB } = require("../models/parentModel");
 const { addUserToDB, getUserFromDB } = require("../models/userModel");
-const { setUserRole, decodeToken,setUserCustomClaims,logCustomClaims } = require("../config/adminHelpers");
+const { setUserRole, decodeToken,setUserCustomClaims,logCustomClaims,getUserFromUID } = require("../config/adminHelpers");
 
 const signupUser = async (req, res) => {
     const { role } = req.body;
@@ -22,7 +22,8 @@ const signupUser = async (req, res) => {
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             const user = userCredential.user;
 
-            await setUserCustomClaims(user.uid, {role : role , studentprn : prn});
+            await setUserCustomClaims(user.uid, {role : role , studentprn : prn, userType: role});
+           // console.log("SignUp user : ", user);
             
             //Token MUST BE REFRESHED after adding custom claims or else
             //it will result in auth/invalid-user-token error
@@ -47,7 +48,7 @@ const signupUser = async (req, res) => {
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             const user = userCredential.user;
 
-            await setUserCustomClaims(user.uid, {role : role , mentorid : mentorid});
+            await setUserCustomClaims(user.uid, {role : role , mentorid : mentorid, userType: "teacher"});
 
             //Token MUST BE REFRESHED after adding custom claims or else
             //it will result in auth/invalid-user-token error
@@ -72,7 +73,7 @@ const signupUser = async (req, res) => {
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             const user = userCredential.user;
 
-            await setUserCustomClaims(user.uid, {role : role , parentphone : parentphone});
+            await setUserCustomClaims(user.uid, {role : role , parentphone : parentphone, userType: role});
             
             //Token MUST BE REFRESHED after adding custom claims or else
             //it will result in auth/invalid-user-token error
@@ -105,7 +106,7 @@ const signupUser = async (req, res) => {
             const newAdminUser = { email, role };
             await addUserToDB(newAdminUser);
 
-            return res.status(201).json({ success: true, message: "Student profile created!", data: newStudentUser });
+            return res.status(201).json({ success: true, message: "Student profile created!", data: newAdminUser });
         }
     } catch (error) {
         console.error(error);
@@ -121,7 +122,7 @@ const signupUser = async (req, res) => {
 const loginUser = async (req, res) => {
     let { role, prn, mentorid, email, password,adminCode } = req.body;
 
-    console.log("\n\nemail : ",email,"\nadminCode : ",adminCode);
+    //console.log("\n\nemail : ",email,"\nadminCode : ",adminCode);
     if(!email && adminCode){
         email = adminCode;
     }
@@ -173,4 +174,31 @@ const logoutUser = async (req, res) => {
     }
 };
 
-module.exports = { signupUser, loginUser, logoutUser };
+const refresh = async (req, res) => {
+    try{
+        const currentToken = req.body.token;
+        //console.log("CurrentToken:", currentToken);
+        const decodedToken = await decodeToken(currentToken);
+        //const user_id = decodedToken.user_id;
+        const user_id = decodedToken.uid;
+        console.log("UIDString: ", user_id);
+        const user = await getUserFromUID(user_id);
+
+        console.log("User: ", user);
+        const refreshedToken = await user.getIdToken(true);
+
+        res.status(200).json({
+            token: refreshedToken,
+            message: "Token refreshed successfully"
+        });
+    }
+    catch(error){
+        console.error("Error refreshing token: ", error);
+        res.status(500).json({
+            message: "Failed to refresh token",
+            error: error.message
+        });
+    }
+};
+
+module.exports = { signupUser, loginUser, logoutUser, refresh };

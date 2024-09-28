@@ -10,8 +10,14 @@ const addPlatformProgress = async (req, res) => {
             platformProgress[String(key)] = req.body[key];
         }
        
-        if(!platformProgress.platformid || !platformProgress.studentemail || !platformProgress.mentoremail || !platformProgress.populatedfields){
+       /* if(!platformProgress.platformid || !platformProgress.studentemail || !platformProgress.mentoremail || !platformProgress.populatedfields){
             const reply = { "error": { "code": 401, "message": "Mandatory to provide platformid, studentemail, mentoremail and populatedfields(fiels of corresponding platform)." } };
+            return res.status(401).json(reply);
+        }
+        */
+
+        if(!platformProgress.platformid || !platformProgress.studentemail || !platformProgress.mentoremail){
+            const reply = { "error": { "code": 401, "message": "Mandatory to provide platformid, studentemail, mentoremail." } };
             return res.status(401).json(reply);
         }
 

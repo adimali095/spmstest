@@ -71,6 +71,7 @@ const getMentor = async (req, res) => {
 }
 
 const getMentorMentees = async (req, res) => {
+    console.log("endpoint called");
     res.setHeader("Content-Type", "application/json");
     try {
         const { MentorID } = req.params;
@@ -116,6 +117,7 @@ const addMentor = async (req, res) => {
     res.setHeader('Content-Type', 'application/json');
     try {
         const mentor = {};
+        console.log("request mentor data : ",req.body);
         for (const key in req.body) {
             if (key === "mentees[]") {
                 mentor["mentees"] = req.body[key];
@@ -123,6 +125,7 @@ const addMentor = async (req, res) => {
             }
             mentor[key] = req.body[key];
         }
+        console.log("mentor in controller: ", mentor);
         const res2 = await addMentorToDB(mentor);
         if (!res2) {
             return res.status(404).send("<h4>Mentees with specified prns do not exist</h4>");
@@ -148,6 +151,7 @@ const addMentor = async (req, res) => {
 const updateMentor = async (req, res) => {
     res.setHeader('Content-Type', 'application/json');
     try {
+        console.log(req.body);
         const mentor = {};
         for (const key in req.body) {
             if (key === "mentees[]") {
@@ -185,9 +189,10 @@ const updateMentor = async (req, res) => {
     }
 }
 const deleteMentor = async(req,res)=>{
+    console.log(req.body);
     res.setHeader('Content-Type', 'application/json');
     try {
-        const {mentorid} = req.body;
+        const mentorid = req.body.mentorid;
         console.log("mentorid ",mentorid);
         const re = await deleteMentorFromDB(mentorid);
         var reply = { "success": true, "message": "Mentor data deleted successfully"};

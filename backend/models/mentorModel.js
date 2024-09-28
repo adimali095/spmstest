@@ -1,6 +1,7 @@
 const {db} = require("../config/firebase-client");
 const {collection,getDocs,getDoc, doc,query,where, queryEqual, addDoc, setDoc, deleteDoc} = require("firebase/firestore")
 const {getAuth} = require("firebase/auth");
+const { getStudentFromDB } = require("./studentModel");
 //const {getStudentFromDB} = require("./studentModel.js");
 
 async function getAllMentorsFromDB(){
@@ -39,16 +40,53 @@ async function getMentorMenteesFromDB(MentorID){
 }
 */
 
+/*
 async function getMentorMenteesFromDB(MentorID){
     const mentor = await getMentorFromDB(MentorID);
+    console.log("mentor in databse: ", mentor);
     const {mentees} = mentor;
-    const q = query(collection(db,"students") , where("prn","in",mentees));
+    console.log("Mentees :",mentees);
+    //const q = query(collection(db,"students") , where("prn","in",mentees));
     const snapshot = await getDocs(q);
     const mentorMentees = [];
     //console.log(snapshot)
     snapshot.forEach(doc =>{
         mentorMentees.push(doc.data());
     })
+    return mentorMentees.length > 0 ? mentorMentees : null;
+}
+*/
+
+
+
+async function getMentorMenteesFromDB(MentorID){
+    const mentor = await getMentorFromDB(MentorID);
+    console.log("mentor in databse: ", mentor);
+    const {mentees} = mentor;
+    console.log("Mentees :",mentees);
+    //const q = query(collection(db,"students") , where("prn","in",mentees));
+    const mentorMentees = [];
+    /*mentees.forEach(prn => {
+        const student = await getStudentFromDB(prn);
+    })*/
+
+    var prn = -1;
+    var student = {};
+    for(let i=0; i<mentees.length; i++){
+        prn = mentees[i];
+        student = await getStudentFromDB(prn);
+        console.log("student " , i, "=", student);
+        mentorMentees.push(student);        
+    }
+
+    /*for(const prn of mentees){
+        student = await getStudentFromDB(prn);
+        console.log("student " , i, "=", student);
+        mentorMentees.push(student);    
+    }*/
+    //const snapshot = await getDocs(q);
+    //console.log(snapshot)
+    
     return mentorMentees.length > 0 ? mentorMentees : null;
 }
 
@@ -81,8 +119,10 @@ async function addMentorToDB(mentor){
     }
     */
     // Add mentor to the database
+    console.log("mentor : ",mentor);
     const mentorRef = doc(db,"mentors",mentor.mentorid);
     await setDoc(mentorRef, mentor);
+    
     return true;
 }
 async function updateMentorInDB(mentorid,updateData){

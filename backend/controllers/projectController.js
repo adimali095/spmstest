@@ -8,8 +8,8 @@ const addProject = async (req, res) => {
             project[String(key)] = req.body[key];
         }
 
-        if(!project.projectname || !project.studentemail || !project.mentoremail){
-            const reply = { "error": { "code": 401, "message": "Mandatory to provide projectid, studentemail, mentoremail" } };
+        if(!project.projectname || !project.studentemail ){
+            const reply = { "error": { "code": 401, "message": "Mandatory to provide projectname, studentemail" } };
             return res.status(401).json(reply);
         }
        

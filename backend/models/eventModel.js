@@ -15,7 +15,7 @@ async function getEventOfStudentFromDB(studentemail) {
     const allEventRef = collection(db, "events");
     const q = query(allEventRef, where("studentemail", "==", studentemail));
     const snapshot = await getDocs(q);
-    console.log(snapshot);
+    //console.log(snapshot);
     
     const docs = [];
     snapshot.forEach(doc => docs.push(doc.data()));

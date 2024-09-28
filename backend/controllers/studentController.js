@@ -6,6 +6,12 @@ const {
     deleteStudentFromDB
 } = require("../models/studentModel");
 
+const { getProjectsOfStudentFromDB } = require("../models/projectModel");
+const { getCertificatesOfStudentFromDB } = require( "../models/certificateModel" );
+const { getEventOfStudentFromDB } = require("../models/eventModel");
+const { getUserFromDB } = require("../models/userModel");
+const { getAllPlatformProgressesOfStudentFromDB } = require("../models/platformProgressModel");
+
 const getAllStudents = async (req, res) => {
     res.setHeader('Content-Type', 'application/json');
     try {
@@ -105,4 +111,121 @@ const deleteStudent = async (req, res) => {
     }
 }
 
-module.exports = { getAllStudents, getStudent, addStudent, updateStudent,deleteStudent }
+const getStudentDashboard = async (req, res) => {
+   /* try
+    {
+        res.setHeader('Content-Type', 'application/json');
+        const { prn } = req.params;
+        //const prn = req.params.prn;
+
+        console.log("PRN: ",prn);
+
+        const studentData = await getUserFromDB("prn", prn);
+        passedEmail = studentData.email;
+        console.log("Student data: ", passedEmail);
+
+        console.log("Before get student");
+        //const student = await getStudentFromDB(prn);
+        const studentInfo = await getStudentFromDB(prn);
+        console.log("After get student : ", student);
+
+        const projects = await getProjectsOfStudentFromDB(passedEmail);
+        console.log("After get projects : ", projects);
+
+        const certficates = await getCertificatesOfStudentFromDB(passedEmail);
+        console.log("After get certificate : ", certficates);
+
+        const events = await getEventOfStudentFromDB(passedEmail);
+        console.log("After get events : ", events);
+
+
+        const dashboardRes = {
+            "StudentData" : student,
+            "StudentProjectData" : projects,
+            "StudentCertificateData" : certficates,
+            "StudentEvents" : events
+        }
+
+        const successRes = {
+            "success": true,
+            "message": "Student Dashboard data",
+            "data": dashboardRes
+        };
+
+        return res.status(200).json(successRes);
+    }
+    catch(error){
+        console.log(error);
+        var reply = { "error": { "code": 500, "message": "Internal server error" } };
+        res.status(500).json(reply)
+    }*/
+
+
+
+
+
+
+
+    res.setHeader('Content-Type', 'application/json');
+    try {
+        const { prn } = req.params;
+        const studentInfo = await getStudentFromDB(prn);
+        if (!studentInfo) {
+            var reply = { "error": { "code": 404, "message": "Student resource not found" } }
+            return res.status(404).json(reply);
+        }
+        console.log("StudentInfo : ", studentInfo);
+
+        const studentData = await getUserFromDB("prn", prn);
+        passedEmail = studentData.email;
+        console.log("Student data: ", passedEmail);
+
+        const projects = await getProjectsOfStudentFromDB(passedEmail);
+        console.log("After get projects : ", projects);
+
+        const certficates = await getCertificatesOfStudentFromDB(passedEmail);
+        console.log("After get certificate : ", certficates);
+
+        const events = await getEventOfStudentFromDB(passedEmail);
+        console.log("After get events : ", events);
+
+        const codechefPlatformid = "O2igF0mEk4cmK782b9XM";
+        const leetcodePlatformid = "TqOvhnwzpeFKezruDyxx";
+        const geeksforgeeksPlatformid = "xyeM4hlq5vPDW0J00z8I";
+
+        /*
+        const codechefplatformprogressid = await getPlatformProgressIDFromDB(codechefPlatformid, passedEmail);
+        const leetcodeplatformprogressid = await getPlatformProgressIDFromDB(leetcodePlatformid, passedEmail);
+        const geeksforgeeksplatformprogressid = await getPlatformProgressIDFromDB(geeksforgeeksPlatformid, passedEmail);
+        */
+
+        const platformProgress = await getAllPlatformProgressesOfStudentFromDB(passedEmail);
+        //console.log("After get platformProgress : ", platformProgress);
+
+        const dashboardRes = {
+            "StudentData" : studentInfo,
+            "StudentProjectData" : projects,
+            "StudentCertificateData" : certficates,
+            "StudentEvents" : events,
+            "PlatformProgressData" : platformProgress
+        }
+
+        const successRes = {
+            "success": true,
+            "message": "Student Dashboard data",
+            "data": dashboardRes
+        };
+
+        return res.status(200).json({ "success": true, "data": successRes });
+    } catch (error) {
+        console.log(error);
+        if(error.code === "permission-denied"){
+            var reply = { "error": { "code": 403, "message": "Access Denied !" } }
+            return res.status(500).json(reply);
+        }
+        var reply = { "error": { "code": 500, "message": "Internal server error" } }
+        return res.status(500).json(reply);
+    }
+}
+
+module.exports = { getAllStudents, getStudent, addStudent, updateStudent, deleteStudent, getStudentDashboard}
